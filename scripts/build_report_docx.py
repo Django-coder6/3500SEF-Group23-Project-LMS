@@ -13,6 +13,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_SECTION
+from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -76,6 +77,60 @@ def add_rich_text(paragraph, value: str) -> None:
             paragraph.add_run(part)
 
 
+def add_markdown_table(document: Document, rows: list[list[str]]) -> None:
+    """Add a compact appendix table. The report body has no tables."""
+    if not rows:
+        return
+    cols = len(rows[0])
+    table = document.add_table(rows=len(rows), cols=cols)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
+
+    widths = {
+        3: [1.5, 11.2, 3.9],
+        4: [1.6, 7.0, 2.8, 5.2],
+        6: [2.2, 2.0, 1.2, 1.2, 2.2, 7.8],
+    }.get(cols)
+    header = [cell.lower() for cell in rows[0]]
+    if cols == 4 and "requirement (short)" in header:
+        widths = [1.4, 2.0, 9.0, 4.2]
+    elif cols == 4 and "category" in header:
+        widths = [3.2, 4.8, 1.4, 7.2]
+    if widths:
+        for row in table.rows:
+            for index, width in enumerate(widths):
+                row.cells[index].width = Cm(width)
+
+    # Repeat the header when a long appendix table crosses a page boundary.
+    header_props = table.rows[0]._tr.get_or_add_trPr()
+    repeat = OxmlElement("w:tblHeader")
+    repeat.set(qn("w:val"), "true")
+    header_props.append(repeat)
+    for row in table.rows:
+        row_props = row._tr.get_or_add_trPr()
+        cant_split = OxmlElement("w:cantSplit")
+        row_props.append(cant_split)
+
+    for row_index, row in enumerate(rows):
+        for col_index, value in enumerate(row):
+            cell = table.cell(row_index, col_index)
+            cell.text = ""
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.line_spacing = 1.0
+            add_rich_text(paragraph, value)
+            for run in paragraph.runs:
+                run.font.size = Pt(8.2)
+                if row_index == 0:
+                    run.bold = True
+            if row_index == 0:
+                shade = OxmlElement("w:shd")
+                shade.set(qn("w:fill"), "E8EEF7")
+                cell._tc.get_or_add_tcPr().append(shade)
+    document.add_paragraph().paragraph_format.space_after = Pt(2)
+
+
 def build() -> None:
     document = Document()
     section = document.sections[0]
@@ -134,6 +189,7 @@ def build() -> None:
     lines = SOURCE.read_text(encoding="utf-8").splitlines()
     title_done = False
     subtitle_done = False
+    appendix_started = False
 
     i = 0
     while i < len(lines):
@@ -167,7 +223,14 @@ def build() -> None:
                 run.font.color.rgb = NAVY
                 title_done = True
             else:
+                if value.startswith("Appendix ") and not appendix_started:
+                    document.add_page_break()
+                    appendix_started = True
                 document.add_heading(value, level=1)
+            continue
+
+        if line.startswith("## "):
+            document.add_heading(line[3:].strip(), level=2)
             continue
 
         if line.startswith("**COMP "):
@@ -198,6 +261,29 @@ def build() -> None:
             run = p.add_run(line.strip("*"))
             run.italic = True
             run.font.size = Pt(8.5)
+            run.font.color.rgb = GREY
+            continue
+
+        if line.startswith("|"):
+            table_lines = [line]
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                table_lines.append(lines[i].strip())
+                i += 1
+            rows: list[list[str]] = []
+            for table_line in table_lines:
+                cells = [cell.strip() for cell in table_line.strip().strip("|").split("|")]
+                if cells and all(cell and set(cell) <= set("-: ") for cell in cells):
+                    continue
+                rows.append(cells)
+            add_markdown_table(document, rows)
+            continue
+
+        if line.startswith("*") and line.endswith("*") and not line.startswith("**"):
+            p = document.add_paragraph()
+            p.paragraph_format.space_after = Pt(4)
+            run = p.add_run(line.strip("*"))
+            run.italic = True
+            run.font.size = Pt(9)
             run.font.color.rgb = GREY
             continue
 

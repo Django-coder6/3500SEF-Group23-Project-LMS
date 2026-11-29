@@ -116,13 +116,18 @@ See `docs/05-management/plans/PLAN.md` for the task breakdown and
 
 The report is now in its final layout:
 
-- Editable source: [report-draft.md](docs/07-report/report-draft.md) (976 visible words)
+- Editable source: [report-draft.md](docs/07-report/report-draft.md) (986 visible body words; appendices excluded)
 - Word version: [report.docx](docs/07-report/report.docx)
 - PDF submission copy: [report.pdf](docs/07-report/report.pdf)
 - Figures: [fig1-process.png](docs/07-report/figures/fig1-process.png),
   [fig2-architecture.png](docs/07-report/figures/fig2-architecture.png),
   [fig3-traceability.png](docs/07-report/figures/fig3-traceability.png)
 - Delivery reconciliation: [scope-and-delivery.md](docs/07-report/scope-and-delivery.md)
+
+The report body is **986 visible words / 920 body prose words**. Appendices A–C
+are supporting material and are excluded from the 1,000-word count. Appendix A
+defines FRs and NFRs and explains the 47/14 counts; Appendix B lists all 32 Must
+FRs; Appendix C lists all 14 NFRs and their verification status.
 
 Rebuild the DOCX and figures with:
 
