@@ -63,7 +63,7 @@ the parts that would have produced ceremony without evidence.
 |---|---|---|
 | Sprint 1 requirements slipped into week 3 | `RSK-01`, sprint 1 review, CR-008 to CR-013 | The baseline was too optimistic; change control absorbed the correction |
 | Sprint 2 closed 18 of 19 planned tasks, one deferred | Sprint 2 review | The two-week cadence was realistic once the design baseline existed |
-| 38 change records, including 3 rejected requests | `change-log.md` | Change was recorded and analysed, not silently absorbed |
+| 39 change records, including 3 rejected requests | `change-log.md` | Change was recorded and analysed, not silently absorbed |
 | CR-028 was approved and then corrected by CR-029 | `change-log.md`, issue #98 | A record can be wrong; the review and correction are the process working |
 | Handover tests passed on a state the application could not reach | Sprint 2 review, DEF-PARC-001 | A green test is not evidence unless its precondition is reachable |
 | Five CI jobs run on every PR | `.github/workflows/ci.yml`, Actions history | Quality is enforced at the integration boundary, not only at release |

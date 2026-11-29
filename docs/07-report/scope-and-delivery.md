@@ -4,7 +4,7 @@
 |---|---|
 | Purpose | Reconcile the SRS Must baseline with what the repository actually implements |
 | Code baseline | `develop` `3321f04` (2026-11-20) |
-| SRS baseline | SRS v0.12: 32 approved Must FRs and 14 Must-priority NFRs (proposed) |
+| SRS baseline | SRS v0.13: 32 approved Must FRs and 14 approved NFRs |
 | Owner | R1, for R2/R8 review |
 | Status | Final-report supporting evidence, 2026-11-29 |
 
@@ -32,7 +32,7 @@ completion.
 
 | Category | Count | Meaning |
 |---|---:|---|
-| Must FRs in SRS v0.12 | 32 | The approved product baseline |
+| Must FRs in SRS v0.13 | 32 | The approved product baseline |
 | Implemented and tested | 11 | Code exists and at least one current test or browser verification covers it |
 | Contract-only | 6 | OpenAPI operation exists, no controller mapping; four serve Must read paths, one is the superseded status path, one is deferred |
 | Not built or partial | 15 | No controller, no UI, or only a schema-level part exists |

@@ -6,9 +6,9 @@
 |---|---|
 | Document ID | SRS |
 | Task | T-10-05, T-10-06, T-10-07 |
-| Version | v0.12 (Chapters 1 to 4) |
+| Version | v0.13 (Chapters 1 to 4) |
 | Author | R2 |
-| Status | Approved product baseline; NFR priorities remain proposed |
+| Status | Approved — product requirements baseline |
 | Related documents | [personas.md](../elicitation/Personas.md), [user-journey-maps.md](../elicitation/user-journey-maps.md) |
 
 ## Table of Contents
@@ -311,7 +311,9 @@ Only the role-based persona identifiers are used: **Resident persona**, **Staff 
 | FR-38 | The system should allow an owner to view the retention period applied to a collection point under that owner's management. | Allows interpretation of overdue calculations without owner-wide configuration authority. | O3: overdue 6/7; A6: retention setting 2/4 | Should (proposed) | Read-only UI test: owner sees configured retention value. |
 | FR-39 | The system should calculate an overdue fee for an eligible parcel using the configured retention period and fee rule without taking payment. | Preserves the already referenced fee-engine requirement and the online-payment exclusion. | test-plan §6 FR-39; SRS OS-3; team Week 2 task brief (fee rule pending R2/R6 review) | Should (proposed) | Fee-calculation test: compare 20 agreed boundary and rounding cases; no payment is initiated. |
 
-### 3.4 System administrator persona — 8 requirements
+### 3.4 System administrator persona and cross-cutting data — 8 requirements
+
+FR-46 is a cross-cutting data requirement, not an administrator screen. It is grouped here only to preserve the approved identifier that the RTM and ERD already cite.
 
 | ID | Requirement statement | Rationale | Source | MoSCoW | Verification method |
 |---|---|---|---|---|---|
@@ -402,7 +404,7 @@ seven are new and are numbered here for the first time.
 | `NFR-10` | `test-plan.md` section 6 — mobile viewport usability |
 | `NFR-12` | `test-plan.md` section 6 — overdue fee calculation |
 
-**Lecture classification and approval status.** In the product/organisational/external scheme from Lecture 4, NFR-1 to NFR-12 are product requirements; NFR-13 (green CI) and NFR-14 (one-command startup and versioned migrations) are organisational/implementation requirements; there are no external requirements because courier, payment and SMS integration are outside the system boundary. The sections below group the same fourteen requirements by quality attribute, which cuts across that classification. The fourteen NFRs remain `Must (proposed)`; only the 32 FR Musts are approved as the product baseline in SRS v0.12, and R2 still has to confirm the NFR priorities. The report must not call all 46 “approved Must requirements”.
+**Lecture classification and approval status.** In the product/organisational/external scheme from Lecture 4, NFR-1 to NFR-12 are product requirements; NFR-13 (green CI) and NFR-14 (one-command startup and versioned migrations) are organisational/implementation requirements; there are no external requirements because courier, payment and SMS integration are outside the system boundary. The sections below group the same fourteen requirements by quality attribute, which cuts across that classification. All fourteen NFRs are `Must (approved)` as of 2026-11-29; R2 approved the priorities and the only open items are the technical feasibility check with R6 and the test mapping with R8.
 
 **These are design targets supported by a convenience sample, not population values.**
 Six of the fourteen take their target from `survey-results.md` section 7, which
@@ -471,19 +473,18 @@ A reader who needs the audit requirement should look for `NFR-6`, and a reader w
 
 **Two of the fourteen cannot be verified until another task lands.**
 
-- **`NFR-8`** depends on `FR-46`, each collection-point-scoped record carrying a
-  collection point identifier. That requirement has no implementation yet and is open as
-  issue #127. Until it lands, the schema inspection can only record the gap.
+- **`NFR-8`** depends on `FR-46`, which records the collection point on scoped records. The schema side is implemented; the missing part is the owner/admin User–CollectionPoint join table, tracked as GAP 12.
 - **`NFR-12`** depends on `docs/02-design/overdue-fee-rules.md`, which exists, and on the
   twenty prepared cases, which R8 owns.
 
-**Confirmation before this chapter is frozen.** R2 to confirm the MoSCoW-style priority
-of each target and whether any is a Should rather than a Must. R6 to confirm that
-`NFR-3`, `NFR-5`, `NFR-6`, `NFR-8` and `NFR-11` are achievable in the data model as designed, in particular
-that the single-active-parcel-per-location rule is enforceable by a database constraint
-rather than only in application code, and that the collection point identifier can be
-added to every scoped table. R8 to confirm that each of the fourteen can be mapped to at
-least one test case identifier, which is the input the traceability matrix needs.
+**Approval and remaining technical checks.** R2 approved the MoSCoW-style priority of all
+fourteen targets on 2026-11-29; no target was reduced to a Should. R6 still has to confirm
+that `NFR-3`, `NFR-5`, `NFR-6`, `NFR-8` and `NFR-11` are achievable in the data model as
+designed, in particular that the single-active-parcel-per-location rule is enforceable by
+a database constraint rather than only in application code, and that the owner/admin
+collection-point scope can be added without changing the delivered tables. R8 still has to
+confirm that each of the fourteen can be mapped to at least one test case identifier,
+which is the input the traceability matrix needs.
 
 **Two targets are deliberately not survey results.** `NFR-13` and `NFR-14` come from
 `CONTRIBUTING.md` and `ADR-005` rather than from `survey-results.md`, and the Source
@@ -508,3 +509,4 @@ cite them, and a requirement that is never stated cannot be verified.
 | v0.10 | Week 4 | Corrected section 3.5 to align with approved CR-029: parcels may remain `registered` with a null `locationId` when no storage location is available. Removed the temporary `PENDING` holding-slot interpretation of CR-028, preserved the deferral of `shelve later`, and retained FR-14 and FR-15 unchanged. | R3 |
 | v0.11 | Week 5 | Approved the Must priorities as the product requirements baseline, aligned the header, chapter 3 status and the section 3.0/3.5 approval wording, and recorded that the Sprint 3 release baseline is set by the scope table and the RTM gaps rather than by this approval. No FR priority changed. | R2 |
 | v0.12 | 2026-11-29 | Requirements-compliance pass against Lecture 4: aligned ten Should statements with the `should` modal; made FR-19's optional feature conditional; moved the session mechanism out of FR-22 into NFR-6; reframed FR-46 as a cross-cutting data behaviour; reframed NFR-3, NFR-8, NFR-11 and NFR-12 as measurable outcomes; added the lecture's product/organisational/external classification and the document map; corrected the NFR source count. No priority changed; NFR priorities remain proposed. | R1, for R2/R3 review |
+| v0.13 | 2026-11-29 | R2 approved all fourteen NFR priorities as Must; the status line and section 4.0/4.6 now record that approval. FR-46 remains a cross-cutting data requirement under the administrator group, explicitly labelled so it is not read as an admin screen. No requirement statement or priority changed beyond the NFR approval. | R1, approved by R2 |

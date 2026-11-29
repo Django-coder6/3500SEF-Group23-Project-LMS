@@ -5,7 +5,7 @@
 | Task | T-20-14 |
 | Owner | R1 |
 | Status | Final text drafted; figures and PDF generated; submission check pending |
-| Version | v0.9 |
+| Version | v0.10 |
 | Deadline | 2026-12-08 |
 | Limit | Not more than 1000 words, source code excluded |
 | Submitted by | the leader only, as a PDF through the OLE assignment link |
@@ -122,3 +122,4 @@ The team would freeze requirements before design and write the traceability matr
 | v0.7 | Week 5 | Updated the test count to 90 methods / 35 Testcontainers tests after PR #299; chapter 7 is 112 words and the chapters total 933, about 978 with title and captions | R1 |
 | v0.8 | 2026-11-29 | Final report pass: added the 32-Must-FR scope sentence and the scope-and-delivery table, rewrote testing around V&V levels and limitations, classified the 37 CRs by maintenance intent, embedded Figures 1–3, and reconciled the model/RTM counts. Final body count: 986 visible words / 920 body prose words; appendices excluded. | R1 |
 | v0.9 | 2026-11-29 | Restored the supporting appendices after the review feedback: Appendix A defines FR/NFR and explains the 47/14 counts and the stable NFR IDs; Appendix B lists all 32 Must FRs with delivery status; Appendix C lists all 14 NFRs with verification status. CR-038 (the Lecture 4 compliance pass) is the 38th change record. The body remains under 1,000 words; the appendices are explicitly excluded and are not counted. | R1 |
+| v0.10 | 2026-11-29 | R2 approved all 14 NFR priorities; the report now says 46 approved Must requirements. FR-46 stays a labelled cross-cutting data requirement. CR-039 is the 39th change record. Body count remains 986 visible / 920 prose; appendices excluded. | R1 |

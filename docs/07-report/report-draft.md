@@ -20,7 +20,7 @@ We used a hybrid incremental and plan-driven model: two-week sprints, a product 
 
 # 3. Requirements Engineering
 
-Four role-specific questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Composite personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; FRs state services, while NFRs state quality constraints (Appendix A). A three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must-priority requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The assessed increment is the staff intake-to-handover vertical slice.
+Four role-specific questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Composite personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; FRs state services, while NFRs state quality constraints (Appendix A). A three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The assessed increment is the staff intake-to-handover vertical slice.
 
 # 4. System Modeling
 
@@ -46,7 +46,7 @@ Testing follows component, slice, integration, system and acceptance levels. Nin
 
 # 8. Software Evolution
 
-Evolution is recorded, not remembered: 38 change records (23 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.
+Evolution is recorded, not remembered: 39 change records (24 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.
 
 # 9. Conclusion and Reflection
 
@@ -73,12 +73,12 @@ Neither is a page, a screen, a database table or a test case. One FR can span se
 | Resident | FR-1–FR-10 | 10 | 8 | 2 deferred | sign in; own list/detail; status, location and code; notifications |
 | Staff | FR-11–FR-25 | 15 | 11 | 2 Should + 2 Could | single/batch intake; duplicate; shelve; locations; pickup; handover; audit |
 | Owner | FR-26–FR-39 | 14 | 7 | 7 Should | daily/overdue reports; compare points; staff; point filter; audit |
-| Administrator | FR-40–FR-47 | 8 | 6 | 2 Should | users; points; RBAC; point id; global audit |
+| Administrator | FR-40–FR-45, FR-47 + FR-46 data | 8 | 6 | 2 Should | users; points; RBAC; point id; global audit |
 | **Total** |  | **47** | **32** | **15** |  |
 
-MoSCoW explains the second column: **Must** is the product-baseline priority, **Should** is important but not release-blocking, **Could** is optional, and **Should not** is explicitly deferred. “Must” is a product-baseline decision, not a promise that all 32 ship in the eight-week increment. That distinction is why the report can say “46 Must-priority requirements” and “11 Must FRs delivered” without contradicting itself. The 14 NFRs are Must-priority but still **proposed** in SRS v0.12; only the 32 FR Musts are approved.
+MoSCoW explains the second column: **Must** is the product-baseline priority, **Should** is important but not release-blocking, **Could** is optional, and **Should not** is explicitly deferred. “Must” is a product-baseline decision, not a promise that all 32 ship in the eight-week increment. That distinction is why the report can say “46 Must requirements” and “11 Must FRs delivered” without contradicting itself. All 46 Must priorities are approved in SRS v0.13; R2 approved the 14 NFR priorities on 2026-11-29.
 
-The 47 count is large because it covers four roles and the full parcel lifecycle, not because the team invented 47 screens. Many rows are deliberately small variants: list vs detail (FR-2/FR-3), status vs location (FR-4/FR-5), filtering by point vs comparing points (FR-28/FR-30), or owner vs administrator audit scope (FR-35/FR-47). Each variant is a separate testable statement.
+The 47 count is large because it covers four roles and the full parcel lifecycle, not because the team invented 47 screens. Many rows are deliberately small variants: list vs detail (FR-2/FR-3), status vs location (FR-4/FR-5), filtering by point vs comparing points (FR-28/FR-30), or owner vs administrator audit scope (FR-35/FR-47). Each variant is a separate testable statement. FR-46 is the one cross-cutting data requirement: it is counted in the 32 Must FRs but is not an administrator screen; it stays under the administrator group only to preserve the approved identifier.
 
 ## A.3 Why 14 non-functional requirements?
 
@@ -99,7 +99,7 @@ Using the lecture's product/organisational/external classification: NFR-1 to NFR
 
 ## A.4 The counts in one sentence
 
-47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 Must-priority NFRs (proposed) = **46 Must-priority requirements**. Of the 32 Must FRs, **11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
+47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 approved NFRs = **46 Must requirements**. Of the 32 Must FRs, **11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
 
 # Appendix B — The 32 Must FRs and their delivery status
 
@@ -135,10 +135,10 @@ Using the lecture's product/organisational/external classification: NFR-1 to NFR
 | FR-42 | Administrator | Disable a user account | Not built |
 | FR-43 | Administrator | Create a collection point | Not built |
 | FR-45 | Administrator | Enforce role-based access | Implemented / tested |
-| FR-46 | Administrator | Record the collection point on scoped records | Partial |
+| FR-46 | Cross-cutting data | Record the collection point on scoped records | Partial |
 | FR-47 | Administrator | View audit logs across all points | Not built |
 
-**How to read the status.** “Implemented / tested” means code exists and at least one current test or browser observation covers it. “Contract only” means the OpenAPI operation exists but there is no controller mapping. “Partial” means only a schema-level or single-role part exists. FR-42 has a unit-level service operation but no admin endpoint or UI, so it is not counted as delivered.
+**How to read the status.** “Implemented / tested” means code exists and at least one current test or browser observation covers it. “Contract only” means the OpenAPI operation exists but there is no controller mapping. “Partial” means only a schema-level or single-role part exists. FR-42 has a unit-level service operation but no admin endpoint or UI, so it is not counted as delivered. FR-46 is a cross-cutting data requirement, not an administrator screen; its “Partial” status means the schema and writes exist, while owner/admin point scoping is still missing.
 
 The six contract-only operations are `GET /parcels`, `PATCH /parcels/{id}/status`, `GET /my-parcels`, `GET /my-parcels/{id}`, `GET /my-parcels/{id}/pickup-code` and `POST /locations/recommend`. Four serve the Must resident/staff read paths, one is superseded for shelving by `PATCH /parcels/{id}/location`, and one is the deferred recommendation (CR-023).
 
