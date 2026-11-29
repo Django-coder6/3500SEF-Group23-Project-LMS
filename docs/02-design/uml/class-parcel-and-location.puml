@@ -96,4 +96,11 @@ Parcel "1" -- "0..1" PickupCode : has >
 PickupCode "1" -- "0..1" Handover : results in >
 User "1" -- "0..N" Handover : operatedBy >
 Parcel "1" -- "0..N" ParcelException : raises >
+
+note bottom of Parcel
+  This domain view focuses on the parcel, location, pickup-code and
+  handover cluster. CollectionPoint, AuditLog and Setting are modelled
+  in ERD.md and created by V1__baseline.sql.
+end note
+
 @enduml

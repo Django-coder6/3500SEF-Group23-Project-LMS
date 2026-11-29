@@ -3,8 +3,6 @@ https://github.com/Django-coder6/3500SEF-Group23-Project-LMS
 # Community Parcel Collection Point Management System
 **COMP 3500SEF Group 23 | November 2026**
 
----
-
 # 1. The Problem and the Context
 
 Community collection points receive bulk parcels for local residents. Staff already use digital tools: among seven staff respondents, three use spreadsheets, two use existing software, and two use chat histories. Because records are fragmented, staff cannot reliably answer where a parcel is or who collected it.
@@ -13,63 +11,43 @@ Four role-specific questionnaires (29 responses) put different problems first: l
 
 # 2. Process
 
-The project spans eight weeks across five sprints: Sprint 0 and Sprint 1 one week each, then three two-week sprints. **Figure 1 summarises the sprint cadence.** Every task has an identifier, owner and folder in `PLAN.md`; completion requires its artefact.
+The project spans eight weeks across five sprints: Sprint 0 and Sprint 1 one week each, then three two-week sprints. Every task has an identifier, owner and folder in `PLAN.md`; completion requires its artefact.
 
-We used a hybrid incremental and plan-driven model: two-week sprints, a product backlog and retrospectives inside a fixed SRS/architecture baseline and change log. This fitted a fixed assessment calendar; waterfall would have frozen the wrong scope, while pure Scrum would have under-produced the artefact trail the rubric assesses.
+We used a hybrid incremental and plan-driven model: two-week sprints, a product backlog and retrospectives inside a fixed SRS/architecture baseline and change log. This fitted a fixed assessment calendar with moving requirements; waterfall would have frozen the wrong scope, while pure Scrum would have under-produced the artefact trail the rubric assesses. The cadence is in `team-charter.md` and the sprint minutes: a Wednesday checkpoint, a Sunday logbook deadline, non-author review before merge, and protected branches. A change not in `change-log.md` did not happen. Design held to schedule; requirements did not: documents were still changing in week 3, after coding began, and `RSK-01`'s no-buffer risk spilled into build. Figure 1 shows the cadence.
 
-The cadence is in `team-charter.md`: a Wednesday checkpoint, a Sunday logbook deadline, and protected branches. A change not in `change-log.md` did not happen.
-
-Design held to schedule; requirements did not. Documents were still changing in week 3, after coding began; `RSK-01` predicted that eight weeks leaves no buffer, so Sprint 1 slippage spills into build.
-
-**Figure 1: Process (Shows the hybrid process and sprint cadence)**
+![Figure 1](figures/fig1-process.png)
+*Figure 1. Hybrid process and sprint cadence.*
 
 # 3. Requirements Engineering
 
-Requirements were elicited through four role-specific questionnaires (29 responses). The data shaped scope: location recommendation was demoted to should-have because 0 of 7 staff requested it (`CR-004`), while delegated collection was excluded because 0 of 11 residents chose it (`CR-005`).
-
-Composite personas and user journey maps grounded the findings in scenarios. The SRS defines 47 functional and 14 non-functional requirements. The RTM maps every must-have to a design artefact and a test identifier; implementation status is recorded separately.
+Four role-specific questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Composite personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; a three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The assessed increment is the staff intake-to-handover vertical slice.
 
 # 4. System Modeling
 
-System modeling is anchored by the parcel lifecycle state machine. The model defines three states: `registered → shelved → collected`, with strict transitions enforced by the service layer (`CR-006`). The original seven-state enumeration was reduced because `ready_for_pickup` and `out_for_delivery` described courier logistics stages that the SRS places outside the system boundary.
-
-Exceptions are not modeled as parcel states. Instead, a separate `ParcelException` flow (`open → processing → resolved`) records damage, loss, or wrong-recipient cases without altering the parcel's physical status. Illegal transitions are rejected with a 422 error.
+Twelve PlantUML sources cover context, use case, interaction, class, activity and state views; each answers a different question and traces to the SRS, ERD or OpenAPI. The parcel state machine reduces seven statuses to three — `registered`, `shelved`, `collected` — because the others described courier stages outside the system boundary. Exceptions are a separate `open → processing → resolved` record, so a damage or loss case does not corrupt the parcel's physical state. The models are not decoration: tracing them exposed two contract defects (`operatorId`, missing `409`), both fixed. A final reconciliation removed a Courier actor that contradicted SRS 2.3 and marked deferred recommendation/notification flows as design options, not as-built.
 
 # 5. Architectural and Database Design
 
-Four ADRs record the architecture and rejected options. **Figure 2 shows the three-tier architecture.** `ADR-002` fixes a layered monolith: Vue 3 SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL, Flyway and an audit aspect. We rejected microservices because four developers had eight weeks, and because handover needs one transaction across parcel, location and audit.
+Four ADRs record the architecture and rejected options. `ADR-002` fixes a layered monolith: Vue SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL and Flyway. We rejected microservices because four developers had eight weeks and handover needs one transaction across parcel, location and audit. Figure 2 is the runtime view: Nginx serves the SPA and proxies `/api`; JWT and RBAC guard the boundary; services own transactions; an AOP audit aspect writes one row in the same transaction; row locks and unique constraints enforce one active parcel per location; optimistic locking guards parcel state. `ADR-006` records these concurrency and audit choices.
 
-`ADR-003` fixes the frontend, `ADR-005` selects Spring Boot, and `ADR-004` records the deferred recommendation rule. The schema is one Flyway baseline of nine tables and eighteen foreign keys. The parcel model reduced seven statuses to three (`CR-006`).
-
-**Figure 2: Architecture (Shows the 3-tier architecture and P0 fix)**
+![Figure 2](figures/fig2-architecture.png)
+*Figure 2. Runtime architecture and deployment of the delivered slice.*
 
 # 6. Design and Implementation
 
-Design and implementation share a contract-first boundary. The OpenAPI contract was frozen before frontend feature work, so Vue pages and Spring services could be built in parallel; **six operations** were explicitly marked specified and not built.
-
-The frontend uses one Axios wrapper and a tokenised status language: `tokens.css` defines semantic roles once, and `design-system.md` maps parcel, location, pickup and exception states to them. The backend keeps state changes in services, uses Flyway for every schema change, and writes audit rows through one aspect.
+Design and implementation share a contract-first boundary. The OpenAPI contract was frozen before frontend feature work, so Vue pages and Spring services could be built in parallel; six operations across five path templates remain contract-only. The frontend uses one Axios wrapper and semantic design tokens; the backend keeps state changes in services, uses Flyway for every schema change, and writes audit rows through one aspect. Login, intake, locations and pickup are working; ten routes remain placeholders.
 
 # 7. Testing and Validation
 
-Continuous verification runs on every pull request: ESLint, **68 frontend tests**, and **90 backend tests** (including **35 Testcontainers** tests across 7 classes). The test suite achieves **88.79% line coverage** and **64.64% branch coverage**, covering the core intake-to-handover workflows; non-core and some failure paths remain partially tested and are recorded as gaps. The database design incorporates **18 foreign keys** and **37 change records (CRs)** have been logged to date.
+Testing follows component, slice, integration, system and acceptance levels. Ninety backend tests include thirty-five Testcontainers tests in seven classes against PostgreSQL 16; the frontend adds sixty-eight. The post-merge run measures 88.8% line and 64.6% branch coverage, and JaCoCo reports but does not enforce a gate. Concurrency, idempotency, the role matrix, duplicate waybills and migrations are covered. The strongest defect came from tracing reachability, not a green test: handover tests inserted `shelved` directly, so they passed while the UI could not reach that state; `DEF-PARC-001/002` and `DEF-SEC-001` were fixed. System testing is thinner: three scripted API cases and three first-time-user observations with estimated times; no automated public-API E2E, performance test or 375 px check. We report that gap rather than treating component coverage as release evidence. Figure 3 traces FR-12.
 
-The most important defect came from tracing the model, not from a green test: handover tests inserted `shelved` directly, so they passed while the application could not reach that state. The missing path is now a recorded P0 defect and is fixed.
+![Figure 3](figures/fig3-traceability.png)
+*Figure 3. FR-12 traceability from requirement to CI evidence.*
 
-To verify these P0 requirements, we trace them from specification to CI. **Figure 3 shows the traceability chain for FR-12, from specification through design and code to the CI run.**
+# 8. Software Evolution
 
-**Figure 3: Traceability chain for FR-12 (Staff intake)**
-```text
-SRS FR-12 → sequence-staff-intake → POST /parcels
-→ ParcelRegistrationService → ParcelRegistrationIntegrationTest
-→ CI 43037569806
-```
+Evolution is recorded, not remembered: 37 change records (22 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.
 
-8. Software Evolution
-Change is recorded rather than remembered: thirty-seven change records carry every decision. CR-013 added the resident read paths to the contract, exposing that they were absent from the implementation; they remain specified and not built.
+# 9. Conclusion and Reflection
 
-CR-010/011 corrected the exception types to five values, because CR-006 governed only parcel status. CR-012 single-sourced an exception list seven documents restated. CR-029 corrected CR-028, which invented a pending storage slot the schema cannot represent. CR-033 made handover idempotent, matching NFR-4 against a task description that claimed the opposite.
-
-CR-034–036 record the reachability fixes. The risk register closes a risk only with evidence.
-
-9. Conclusion and Reflection
-Two lessons would change the order of work. Requirements would be frozen before design, because revision in week 3 forced the contract to move under working code. The traceability matrix would be written alongside the requirements rather than reconstructed afterwards, since a matrix built in retrospect proves what was remembered rather than what was decided.
+Two lessons would change the order of work: freeze requirements before design, and write the RTM with the requirements rather than reconstruct it. A public-API E2E test should exist before the slice is called complete. The project's strength is its decision trail; its weakness is scope.

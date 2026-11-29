@@ -1,5 +1,5 @@
 # 4. System Modeling
 
-System modeling is anchored by the parcel lifecycle state machine. The model defines three states: `registered → shelved → collected`, with strict transitions enforced by the service layer (`CR-006`). The original seven-state enumeration was reduced because `ready_for_pickup` and `out_for_delivery` described courier logistics stages that the SRS places outside the system boundary.
+System modeling uses twelve PlantUML sources: context, use case, interaction, class, activity and state views. Each answers a different question and traces to the SRS, ERD or OpenAPI. The parcel lifecycle is `registered → shelved → collected`; the original seven states described courier logistics outside the SRS boundary (`CR-006`). Exceptions are a separate `open → processing → resolved` record, so a damage, loss or wrong-recipient case does not alter the parcel's physical state.
 
-Exceptions are not modeled as parcel states. Instead, a separate `ParcelException` flow (`open → processing → resolved`) records damage, loss, or wrong-recipient cases without altering the parcel's physical status. Illegal transitions are rejected with a 422 error.
+The models are not decoration. Tracing them against the contract exposed two defects (`operatorId` in the handover request, and a missing `409` for duplicate waybills), both fixed. A final reconciliation removed a Courier actor that contradicted SRS section 2.3 and marked deferred recommendation/notification flows as design options rather than as-built behavior.
