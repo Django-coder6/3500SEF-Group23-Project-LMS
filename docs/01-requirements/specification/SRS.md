@@ -6,9 +6,9 @@
 |---|---|
 | Document ID | SRS |
 | Task | T-10-05, T-10-06, T-10-07 |
-| Version | v0.11 (Chapters 1 to 4) |
+| Version | v0.12 (Chapters 1 to 4) |
 | Author | R2 |
-| Status | Approved — product requirements baseline |
+| Status | Approved product baseline; NFR priorities remain proposed |
 | Related documents | [personas.md](../elicitation/Personas.md), [user-journey-maps.md](../elicitation/user-journey-maps.md) |
 
 ## Table of Contents
@@ -113,6 +113,25 @@ The following project terms must be used consistently in all documents and code.
 | [R3] | User Journey Maps (`docs/01-requirements/elicitation/user-journey-maps.md`) |
 | [R4] | Requirements elicitation records: questionnaires and analysis (`docs/01-requirements/elicitation/survey-results.md`, by R2 and R3) |
 | [R5] | IEEE Std 830 / ISO/IEC/IEEE 29148, used as SRS structure guidance |
+
+### 1.8 How this document fits the course's requirements-document structure
+
+This is a lightweight SRS for an incremental course project. Lecture 4 notes that the detail in a requirements document varies with the system and the development process. This project keeps the customer-facing requirements in the elicitation artefacts, the system requirements in this document, and the architecture and models in linked design artefacts rather than duplicating them.
+
+| Lecture 4 section | Where it lives in this project |
+|---|---|
+| Preface and version history | SRS header and revision history |
+| Introduction | SRS 1.1–1.4: purpose, background, problem and goals |
+| Glossary | SRS 1.6 and `docs/glossary.md` |
+| User requirements definition | `Personas.md`, `survey-results.md`, `user-journey-maps.md` |
+| System architecture | `ADR-002`, `ADR-003`, `ADR-005`, `ERD.md`, `frontend-page-map.md` |
+| System requirements specification | SRS Chapters 3 and 4 |
+| System models | `docs/02-design/uml/` and `ERD.md` |
+| System evolution | `change-log.md` and `risk-register.md` |
+| Appendices | `openapi.yaml` and `ERD.md` |
+| Index | `RTM.md`, the glossary and `figures/table-list.md` |
+
+The user requirements are not restated here: the personas, journey maps and questionnaire analysis are the customer-facing view, while this document is the system requirements specification. FR-46 is a cross-cutting data requirement retained under the administrator group because its approved ID is already cited across the RTM and ERD; it is not an administrator screen. Domain rules such as the retention period and pickup-code validity are recorded in the glossary and in SRS 3.0/4.0.
 
 ---
 
@@ -265,12 +284,12 @@ Only the role-based persona identifiers are used: **Resident persona**, **Staff 
 | FR-16 | The system shall allow a staff member to select a storage location manually for a parcel. | Preserves staff control over shelving. | S5 (4/7 preferred manual/no suggestion); CR-004 | Must (approved) | Workflow test: manually chosen location persists after shelving. |
 | FR-17 | The system shall reject registration of a parcel when its waybill number already exists as a parcel record. | Prevents duplicate intake records. | `test-plan.md` §6 (FR-17); SRS IS-2 | Must (approved) | Duplicate-waybill API test: second registration rejected. |
 | FR-18 | The system shall allow an authenticated staff member to register a batch of 1 to 50 arriving parcels in one intake operation. A request containing more than 50 entries shall be rejected with HTTP `400` without creating any parcels; staff shall split the batch and resubmit. No overflow queue is provided in Sprint 2. | Supports efficient batch intake while maintaining the approved hard limit. | S3 (4/7); CR-003; CR-025 | Must (approved — CR-003, CR-025) | Submit 1 and 50 valid parcels and verify successful registration; submit 51 parcels and verify HTTP `400` and zero created records; split and resubmit to verify successful processing. |
-| FR-19 | The system could display an optional storage location suggestion for a parcel in a future release. The suggestion shall never be applied automatically. The recommendation panel is deferred from Sprint 2. | Retains a possible future aid without delaying the manual shelving workflow. | S4 (0/7 selected recommendation); CR-004 superseded by CR-023 | Could (approved — CR-023) | Future UI test: the suggestion is optional and never changes the stored allocation automatically. Sprint 2 test: manual selection works without a recommendation panel. |
+| FR-19 | If the optional recommendation is implemented in a future release, the system could display an optional storage location suggestion for a parcel. The suggestion shall never be applied automatically. The recommendation panel is deferred from Sprint 2. | Retains a possible future aid without delaying the manual shelving workflow. | S4 (0/7 selected recommendation); CR-004 superseded by CR-023 | Could (approved — CR-023) | Future UI test: the suggestion is optional and never changes the stored allocation automatically. Sprint 2 test: manual selection works without a recommendation panel. |
 | FR-20 | The system could allow staff to ignore an optional storage location suggestion and manually select a location if the recommendation feature is implemented in a future release. | Preserves staff control while keeping recommendations outside Sprint 2 scope. | S5 (4/7 preferred manual/no suggestion); CR-004 superseded by CR-023 | Could (approved — CR-023) | Future workflow test: a suggestion can be ignored and manual shelving completed without automatic assignment. |
 | FR-21 | The system shall allow staff to verify an active pickup code before a parcel handover. | Code verification is a top staff priority. | **S4: 3/7**; frontend-page-map `/pickup` | Must (approved) | Verification test: valid active code accepted; invalid/used code rejected. |
-| FR-22 | The system shall record a confirmed parcel handover with the staff operator identity obtained from the authenticated session. | Creates a reliable, attributable handover record. | **S4: 3/7**; **CR-007** | Must (approved) | Handover integration test: operator matches authenticated session. |
-| FR-23 | The system shall allow staff to register a parcel exception using exactly one of the approved types: `overdue`, `damaged`, `wrong_recipient`, `refused`, or `lost`. | Keeps exception recording deterministic and aligned with design. | **CR-010; CR-011**; SRS IS-8 | Should (proposed) | Validation test: five supported exception types accepted; unsupported type rejected. |
-| FR-24 | The system shall allow staff to update an exception record only through the lifecycle `open` → `processing` → `resolved`. | Makes exception processing traceable and testable. | **CR-006; CR-010**; backend-state-machines.md | Should (proposed) | State-transition test: only permitted exception transitions are accepted. |
+| FR-22 | The system shall record a confirmed parcel handover together with the staff operator who confirmed it. | Creates a reliable, attributable handover record. | **S4: 3/7**; **CR-007** | Must (approved) | Handover integration test: operator matches authenticated session. |
+| FR-23 | The system should allow staff to register a parcel exception using exactly one of the approved types: `overdue`, `damaged`, `wrong_recipient`, `refused`, or `lost`. | Keeps exception recording deterministic and aligned with design. | **CR-010; CR-011**; SRS IS-8 | Should (proposed) | Validation test: five supported exception types accepted; unsupported type rejected. |
+| FR-24 | The system should allow staff to update an exception record only through the lifecycle `open` → `processing` → `resolved`. | Makes exception processing traceable and testable. | **CR-006; CR-010**; backend-state-machines.md | Should (proposed) | State-transition test: only permitted exception transitions are accepted. |
 | FR-25 | The system shall record an audit entry whenever a staff member confirms a parcel handover. | Supports traceability of sensitive operations. | **CR-007** (operator from security context); S4 (3/7 handover record); SRS IS-9 | Must (approved) | Audit test: confirmed handover creates a traceable operation entry. |
 
 ### 3.3 Owner persona — 14 requirements
@@ -282,27 +301,27 @@ Only the role-based persona identifiers are used: **Resident persona**, **Staff 
 | FR-28 | The system shall allow an owner to filter parcel records by a collection point under that owner's management. | Supports multi-point operations. | O1: 6/7 multiple points; SRS IS-10 | Must (approved) | Filter test: selecting managed point limits parcel results. |
 | FR-29 | The system shall display an overdue parcel report for collection points under the owner's management. | The overdue report is the most requested owner report. | O3: 6/7 selected overdue reports | Must (approved) | Reporting test: only overdue parcels in owned points appear. |
 | FR-30 | The system should allow an owner to compare parcel volume between collection points under that owner's management. | Responds to cross-point reporting interest. | O4: 6/7 must-have or nice-to-have | Should (proposed) | Cross-point report test: compares only managed points. |
-| FR-31 | The system shall allow an owner to view the number of parcels collected at a collection point under that owner's management. | Supports routine parcel throughput monitoring. | O3: collected report 1/7; SRS IS-10 | Should (proposed) | Report test: collected count matches prepared dataset. |
+| FR-31 | The system should allow an owner to view the number of parcels collected at a collection point under that owner's management. | Supports routine parcel throughput monitoring. | O3: collected report 1/7; SRS IS-10 | Should (proposed) | Report test: collected count matches prepared dataset. |
 | FR-32 | The system shall allow an owner to list staff accounts assigned to the owner's collection points. | Supports personnel administration without global account access. | O2: staff volume by owner; O5: staff management 2/7 | Must (approved) | Account-list test: staff list restricted to owner-managed points. |
-| FR-33 | The system shall allow an owner to assign an existing staff account to one of the owner's collection points. | Supports authorized staffing for each managed point. | O2; SRS IS-11; role boundary SRS §2.3 (API scope pending R6 review) | Should (proposed) | Authorization test: owner cannot assign staff outside managed points. |
+| FR-33 | The system should allow an owner to assign an existing staff account to one of the owner's collection points. | Supports authorized staffing for each managed point. | O2; SRS IS-11; role boundary SRS §2.3 (API scope pending R6 review) | Should (proposed) | Authorization test: owner cannot assign staff outside managed points. |
 | FR-34 | The system shall restrict an owner's parcel query results to collection points managed by that owner. | Prevents leakage across independently owned sites. | O1: 6/7 multi-point; A5: 3/4; SRS §2.3 | Must (approved) | Negative access-control test: unowned point query denied. |
 | FR-35 | The system shall allow an owner to view operation logs for collection points under that owner's management only. | Keeps owner audit access distinct from administrator access across all points. | O5: audit log 1/7; O6: 4/7 grouped by parcel/location; CR-008 | Must (approved) | Audit access test: other owners’ point logs are excluded. |
-| FR-36 | The system shall allow an owner to filter accessible operation log entries by parcel identifier. | Supports parcel-specific dispute tracing. | O6: 4/7 prefer grouping by parcel or location | Should (proposed) | Audit filter test: parcel ID returns matching authorized entries. |
-| FR-37 | The system shall allow an owner to filter accessible operation log entries by storage location identifier. | Supports shelf-location-based investigation. | O6: 4/7 prefer grouping by parcel or location | Should (proposed) | Audit filter test: location ID returns matching authorized entries. |
-| FR-38 | The system shall allow an owner to view the retention period applied to a collection point under that owner's management. | Allows interpretation of overdue calculations without owner-wide configuration authority. | O3: overdue 6/7; A6: retention setting 2/4 | Should (proposed) | Read-only UI test: owner sees configured retention value. |
-| FR-39 | The system shall calculate an overdue fee for an eligible parcel using the configured retention period and fee rule without taking payment. | Preserves the already referenced fee-engine requirement and the online-payment exclusion. | test-plan §6 FR-39; SRS OS-3; team Week 2 task brief (fee rule pending R2/R6 review) | Should (proposed) | Fee-calculation test: compare 20 agreed boundary and rounding cases; no payment is initiated. |
+| FR-36 | The system should allow an owner to filter accessible operation log entries by parcel identifier. | Supports parcel-specific dispute tracing. | O6: 4/7 prefer grouping by parcel or location | Should (proposed) | Audit filter test: parcel ID returns matching authorized entries. |
+| FR-37 | The system should allow an owner to filter accessible operation log entries by storage location identifier. | Supports shelf-location-based investigation. | O6: 4/7 prefer grouping by parcel or location | Should (proposed) | Audit filter test: location ID returns matching authorized entries. |
+| FR-38 | The system should allow an owner to view the retention period applied to a collection point under that owner's management. | Allows interpretation of overdue calculations without owner-wide configuration authority. | O3: overdue 6/7; A6: retention setting 2/4 | Should (proposed) | Read-only UI test: owner sees configured retention value. |
+| FR-39 | The system should calculate an overdue fee for an eligible parcel using the configured retention period and fee rule without taking payment. | Preserves the already referenced fee-engine requirement and the online-payment exclusion. | test-plan §6 FR-39; SRS OS-3; team Week 2 task brief (fee rule pending R2/R6 review) | Should (proposed) | Fee-calculation test: compare 20 agreed boundary and rounding cases; no payment is initiated. |
 
 ### 3.4 System administrator persona — 8 requirements
 
 | ID | Requirement statement | Rationale | Source | MoSCoW | Verification method |
 |---|---|---|---|---|---|
 | FR-40 | The system shall allow a system administrator to list user accounts across all collection points. | Supports platform-wide account management. | **A3: 2/4** chose user management; SRS IS-12 | Must (approved) | Admin account-list test: records across two points are visible. |
-| FR-41 | The system shall allow a system administrator to approve a pending user registration. | Reflects the preferred account-creation approach, subject to design confirmation. | **A2: 3/4** chose self-registration with approval | Should (proposed) | Registration approval workflow test: pending account can be approved. |
+| FR-41 | The system should allow a system administrator to approve a pending user registration. | Reflects the preferred account-creation approach, subject to design confirmation. | **A2: 3/4** chose self-registration with approval | Should (proposed) | Registration approval workflow test: pending account can be approved. |
 | FR-42 | The system shall allow a system administrator to disable a user account. | Enables platform-wide access administration. | **A3: 2/4** chose user management; SRS IS-12 | Must (approved) | Account-management test: disabled user loses access. |
 | FR-43 | The system shall allow a system administrator to create a collection point record. | Supports centralized multi-point administration. | **A3: 2/4** chose collection point management; SRS IS-12 | Must (approved) | Point-management test: new point is persisted and retrievable. |
-| FR-44 | The system shall allow a system administrator to update the basic configuration of a collection point. | Enables administrative maintenance without giving this power to owners. | **A6:** retention period 2/4; notification rules 1/4; SRS IS-12 | Should (proposed) | Configuration update test: saved admin settings are retrieved unchanged. |
+| FR-44 | The system should allow a system administrator to update the basic configuration of a collection point. | Enables administrative maintenance without giving this power to owners. | **A6:** retention period 2/4; notification rules 1/4; SRS IS-12 | Should (proposed) | Configuration update test: saved admin settings are retrieved unchanged. |
 | FR-45 | The system shall restrict an authenticated user to operations permitted by that user's assigned role. | Protects role boundaries throughout the platform. | **A4: 2/4** RBAC; SRS IS-1; CR-009 | Must (approved) | Role matrix test: forbidden actions are rejected for all four roles. |
-| FR-46 | The system shall associate each collection-point-scoped data record with a collection point identifier. | Supports tenant scoping in a shared database. | **A5: 3/4** shared database with site ID; ADR-002 | Must (approved) | Data-integrity test: scoped records store valid collection point ID. |
+| FR-46 | The system shall record the collection point that owns each parcel, storage location, audit entry and setting, and shall reject a record whose collection point is missing. | Supports tenant scoping in a shared database. | **A5: 3/4** shared database with site ID; ADR-002 | Must (approved) | Data-integrity test: scoped records store a valid collection point ID, and a missing one is refused. |
 | FR-47 | The system shall allow a system administrator to view operation log records across **all** collection points. | Implements the platform-wide audit use case, distinct from an Owner persona's logs for **their own** collection points only. | **CR-008** (UC_AdminAudit); SRS §2.3; frontend-page-map `/audit` | Must (approved) | All-point audit test: administrator sees logs across two or more points. |
 
 
@@ -383,15 +402,18 @@ seven are new and are numbered here for the first time.
 | `NFR-10` | `test-plan.md` section 6 — mobile viewport usability |
 | `NFR-12` | `test-plan.md` section 6 — overdue fee calculation |
 
+**Lecture classification and approval status.** In the product/organisational/external scheme from Lecture 4, NFR-1 to NFR-12 are product requirements; NFR-13 (green CI) and NFR-14 (one-command startup and versioned migrations) are organisational/implementation requirements; there are no external requirements because courier, payment and SMS integration are outside the system boundary. The sections below group the same fourteen requirements by quality attribute, which cuts across that classification. The fourteen NFRs remain `Must (proposed)`; only the 32 FR Musts are approved as the product baseline in SRS v0.12, and R2 still has to confirm the NFR priorities. The report must not call all 46 “approved Must requirements”.
+
 **These are design targets supported by a convenience sample, not population values.**
-Seven of the fourteen take their number from `survey-results.md` section 7, which
-records the answers of 11 residents, 7 staff members and 4 administrators: `NFR-1`,
-`NFR-2`, `NFR-3`, `NFR-4`, `NFR-6`, `NFR-7`, `NFR-8`, `NFR-9`, `NFR-10`, `NFR-11`
-and `NFR-12`. That sample is small and
+Six of the fourteen take their target from `survey-results.md` section 7, which
+records the answers of 11 residents, 7 staff members and 4 administrators:
+`NFR-1`, `NFR-2`, `NFR-3`, `NFR-8`, `NFR-10` and `NFR-11`. That sample is small and
 self-selected, so a target states what the design must achieve to satisfy these
-respondents, and not what every user in the population requires. The other seven come
-from `test-plan.md` section 6, `ADR-002`, `ADR-005`, `CONTRIBUTING.md` or the scope
-boundaries in section 3.0; the Source column marks which is which.
+respondents, and not what every user in the population requires. The other eight
+come from `test-plan.md` section 6 (`NFR-4`, `NFR-5`, `NFR-7`, `NFR-12`),
+`openapi.yaml`/`CR-007` (`NFR-6`), the scope boundaries (`NFR-9`),
+`CONTRIBUTING.md` (`NFR-13`) and `ADR-005`/`PLAN.md` (`NFR-14`); the Source column
+marks which is which.
 
 Every target is numeric or binary, so it can be checked without a judgement call, and
 every row names the method used to measure it. Verification entries name the **proposed**
@@ -418,10 +440,10 @@ allocation, and `docs/04-testing/test-cases/README.md` defines the naming conven
 
 | ID | Requirement statement | Target | Source | Verification method |
 |---|---|---|---|---|
-| NFR-3 | The system shall authorise every endpoint by the role of the authenticated session, and shall not rely on a hidden control in the interface as a security control. | **Binary** — every endpoint enforces its permitted roles and refuses others | `survey-results.md` section 7, row 4 (Administrator A4); `FR-45` | Call every endpoint with each of the four roles and assert the permitted and refused sets; assert that a refused call changes no data. |
+| NFR-3 | The system shall authorise every protected endpoint server-side by the role of the authenticated session; a hidden interface control shall not be treated as a security control. | **Binary** — every protected endpoint enforces its permitted roles and refuses others | `survey-results.md` section 7, row 4 (Administrator A4); `FR-45` | Call every protected endpoint with each of the four roles and assert the permitted and refused sets; assert that a refused call changes no data. |
 | NFR-6 | The system shall take the handover operator identity from the authenticated session and never from the request, and shall record it with the handover so the operation log is reliable. | **Binary** — no request carries an operator identity, and every handover records the actor from the session | `openapi.yaml` line 14 and line 426; `change-log.md` `CR-007`, whose Reason column names this requirement; `FR-22`, `FR-25` | Send `POST /pickup/confirm` with an `operatorId` field and assert that it is ignored; confirm a handover as one staff account and assert that the recorded actor is that account and that one audit entry names it. |
-| NFR-8 | The system shall keep the data of one collection point separate from another within one shared database, by associating every collection-point-scoped record with a collection point identifier. | **Binary** — every scoped record carries a collection point identifier, and reads are filtered by it | `survey-results.md` section 7, row 5 (Administrator A5), consistent with `ADR-002`; `FR-46` | Inspect the schema for the identifier on every scoped table, then query as one collection point and assert that no row from another is returned. Depends on `FR-46`, which is open as issue #127. |
-| NFR-11 | The system shall record an audit entry for every sensitive operation, holding the actor, the action, the target and the time, and shall mask a resident's phone number wherever it is displayed. | **Binary** — no sensitive operation without an audit entry; no unmasked phone number in any response | `FR-25`, `FR-47`; `survey-results.md` section 7, row 4 (phone masking) | Perform each sensitive operation and assert one audit row; scan every response body for an unmasked phone number. |
+| NFR-8 | The system shall prevent a user from reading or changing records that belong to a collection point they do not manage, within one shared database. | **Binary** — no cross-point read or write; every scoped record carries a collection point identifier | `survey-results.md` section 7, row 5 (Administrator A5), consistent with `ADR-002`; `FR-46` | Inspect the schema for the identifier on every scoped table, then query as one collection point and assert that no row from another is returned. Depends on `FR-46`. |
+| NFR-11 | The system shall record one audit entry for every successful state-changing operation on a parcel, storage location or handover, holding the actor, the action, the target and the time, and shall mask a resident's phone number wherever it is displayed. | **Binary** — one audit row per listed mutation; no unmasked phone number in any response | `FR-25`, `FR-47`; `survey-results.md` section 7, row 4 (phone masking) | Perform each listed mutation and assert one audit row; scan every response body for an unmasked phone number. |
 
 ### 4.4 Usability and accessibility — 1 requirement
 
@@ -433,7 +455,7 @@ allocation, and `docs/04-testing/test-cases/README.md` defines the naming conven
 
 | ID | Requirement statement | Target | Source | Verification method |
 |---|---|---|---|---|
-| NFR-12 | The system shall calculate an overdue fee that agrees with an independent recalculation for every prepared case. | **At least 20 prepared cases**, all agreeing to the cent | `test-plan.md` section 6, overdue fee calculation; `FR-39` | Recalculate each case by hand or in a separate script and compare; a single disagreement fails the target. The rule table is `docs/02-design/overdue-fee-rules.md`. |
+| NFR-12 | The system shall calculate the overdue fee accurately to the cent under the configured retention and fee rules. | **At least 20 prepared cases**, all agreeing to the cent with an independent recalculation | `test-plan.md` section 6, overdue fee calculation; `FR-39` | Recalculate each case by hand or in a separate script and compare; a single disagreement fails the target. The rule table is `docs/02-design/overdue-fee-rules.md`. |
 | NFR-13 | The system shall keep the automated test suite passing on every commit to `develop`, and shall treat a red suite as blocking rather than waived. | **Binary** — the pipeline is green on every merge into `develop` | `CONTRIBUTING.md`, the review rule; issue #73 | The continuous integration pipeline runs lint, unit tests and the build for the frontend on every pull request; a red result blocks the merge. |
 | NFR-14 | The system shall start from a clean checkout with one command, and every schema change shall be applied by a versioned migration rather than by hand. | **Binary** — one command starts the stack; no manual schema step | `ADR-005`; `PLAN.md` Sprint 2 | Run the compose command on a clean checkout and assert that all services report healthy; assert that the schema is created only by the migrations under `backend/src/main/resources`. |
 
@@ -485,3 +507,4 @@ cite them, and a requirement that is never stated cannot be verified.
 | v0.9 | Week 4 | Section 3.5 now states the `CR-028` default fallback instead of saying that no defined fallback exists, and names `CR-028` rather than `CR-027` | R2 |
 | v0.10 | Week 4 | Corrected section 3.5 to align with approved CR-029: parcels may remain `registered` with a null `locationId` when no storage location is available. Removed the temporary `PENDING` holding-slot interpretation of CR-028, preserved the deferral of `shelve later`, and retained FR-14 and FR-15 unchanged. | R3 |
 | v0.11 | Week 5 | Approved the Must priorities as the product requirements baseline, aligned the header, chapter 3 status and the section 3.0/3.5 approval wording, and recorded that the Sprint 3 release baseline is set by the scope table and the RTM gaps rather than by this approval. No FR priority changed. | R2 |
+| v0.12 | 2026-11-29 | Requirements-compliance pass against Lecture 4: aligned ten Should statements with the `should` modal; made FR-19's optional feature conditional; moved the session mechanism out of FR-22 into NFR-6; reframed FR-46 as a cross-cutting data behaviour; reframed NFR-3, NFR-8, NFR-11 and NFR-12 as measurable outcomes; added the lecture's product/organisational/external classification and the document map; corrected the NFR source count. No priority changed; NFR priorities remain proposed. | R1, for R2/R3 review |

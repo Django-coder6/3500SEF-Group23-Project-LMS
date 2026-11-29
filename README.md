@@ -123,6 +123,7 @@ The report is now in its final layout:
   [fig2-architecture.png](docs/07-report/figures/fig2-architecture.png),
   [fig3-traceability.png](docs/07-report/figures/fig3-traceability.png)
 - Delivery reconciliation: [scope-and-delivery.md](docs/07-report/scope-and-delivery.md)
+- Requirements compliance audit: [requirements-compliance-audit.md](docs/01-requirements/requirements-compliance-audit.md)
 
 The report body is **986 visible words / 920 body prose words**. Appendices A–C
 are supporting material and are excluded from the 1,000-word count. Appendix A

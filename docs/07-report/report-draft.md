@@ -20,7 +20,7 @@ We used a hybrid incremental and plan-driven model: two-week sprints, a product 
 
 # 3. Requirements Engineering
 
-Four role-specific questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Composite personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; FRs state services, while NFRs state quality constraints (Appendix A). A three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The assessed increment is the staff intake-to-handover vertical slice.
+Four role-specific questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Composite personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; FRs state services, while NFRs state quality constraints (Appendix A). A three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must-priority requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The assessed increment is the staff intake-to-handover vertical slice.
 
 # 4. System Modeling
 
@@ -46,7 +46,7 @@ Testing follows component, slice, integration, system and acceptance levels. Nin
 
 # 8. Software Evolution
 
-Evolution is recorded, not remembered: 37 change records (22 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.
+Evolution is recorded, not remembered: 38 change records (23 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.
 
 # 9. Conclusion and Reflection
 
@@ -76,7 +76,7 @@ Neither is a page, a screen, a database table or a test case. One FR can span se
 | Administrator | FR-40–FR-47 | 8 | 6 | 2 Should | users; points; RBAC; point id; global audit |
 | **Total** |  | **47** | **32** | **15** |  |
 
-MoSCoW explains the second column: **Must** is the product-baseline priority, **Should** is important but not release-blocking, **Could** is optional, and **Should not** is explicitly deferred. “Must” is a product-baseline decision, not a promise that all 32 ship in the eight-week increment. That distinction is why the report can say “46 Must requirements” and “11 Must FRs delivered” without contradicting itself.
+MoSCoW explains the second column: **Must** is the product-baseline priority, **Should** is important but not release-blocking, **Could** is optional, and **Should not** is explicitly deferred. “Must” is a product-baseline decision, not a promise that all 32 ship in the eight-week increment. That distinction is why the report can say “46 Must-priority requirements” and “11 Must FRs delivered” without contradicting itself. The 14 NFRs are Must-priority but still **proposed** in SRS v0.12; only the 32 FR Musts are approved.
 
 The 47 count is large because it covers four roles and the full parcel lifecycle, not because the team invented 47 screens. Many rows are deliberately small variants: list vs detail (FR-2/FR-3), status vs location (FR-4/FR-5), filtering by point vs comparing points (FR-28/FR-30), or owner vs administrator audit scope (FR-35/FR-47). Each variant is a separate testable statement.
 
@@ -90,14 +90,16 @@ The 14 NFRs are five quality categories, not 14 features. Each is a binary or nu
 | Reliability and data integrity | NFR-4, NFR-5, NFR-7 | 3 | idempotent handover; one parcel per location; single-use code |
 | Security, privacy and audit | NFR-3, NFR-6, NFR-8, NFR-11 | 4 | role checks; operator from session; point separation; audit and masking |
 | Usability and accessibility | NFR-10 | 1 | 375 px viewport |
-| Maintainability and portability | NFR-12, NFR-13, NFR-14 | 3 | fee recalculation; green CI; one-command startup |
+| Maintainability and portability | NFR-12, NFR-13, NFR-14 | 3 | fee accuracy to the cent; green CI; one-command startup |
 | **Total** |  | **14** |  |
 
 The IDs are stable identifiers, not rank. The numbering is not sequential by category because the SRS preserves numbers already cited by the test plan and contract; renumbering would break the RTM, the test plan and the report. Read them by category, not by numeric order.
 
+Using the lecture's product/organisational/external classification: NFR-1 to NFR-12 are product requirements; NFR-13 (green CI) and NFR-14 (one-command startup and versioned migrations) are organisational/implementation requirements; there are no external requirements because courier, payment and SMS integration are out of scope. The quality-attribute table above cuts across that classification rather than replacing it.
+
 ## A.4 The counts in one sentence
 
-47 FR + 14 NFR = **61 requirements**. 32 FR + 14 NFR = **46 Must requirements**. Of the 32 Must FRs, **11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
+47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 Must-priority NFRs (proposed) = **46 Must-priority requirements**. Of the 32 Must FRs, **11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
 
 # Appendix B — The 32 Must FRs and their delivery status
 
@@ -120,7 +122,7 @@ The IDs are stable identifiers, not rank. The numbering is not sequential by cat
 | FR-17 | Staff | Reject a duplicate waybill | Implemented / tested |
 | FR-18 | Staff | Register a batch of 1–50 | Implemented / tested |
 | FR-21 | Staff | Verify an active pickup code | Implemented / tested |
-| FR-22 | Staff | Record the handover operator from the session | Implemented / tested |
+| FR-22 | Staff | Record the operator who confirmed the handover | Implemented / tested |
 | FR-25 | Staff | Audit a confirmed handover | Implemented / tested |
 | FR-26 | Owner | View a daily parcel summary | Not built |
 | FR-27 | Owner | View parcels from owned points | Not built |
@@ -133,7 +135,7 @@ The IDs are stable identifiers, not rank. The numbering is not sequential by cat
 | FR-42 | Administrator | Disable a user account | Not built |
 | FR-43 | Administrator | Create a collection point | Not built |
 | FR-45 | Administrator | Enforce role-based access | Implemented / tested |
-| FR-46 | Administrator | Store a point id on scoped records | Partial |
+| FR-46 | Administrator | Record the collection point on scoped records | Partial |
 | FR-47 | Administrator | View audit logs across all points | Not built |
 
 **How to read the status.** “Implemented / tested” means code exists and at least one current test or browser observation covers it. “Contract only” means the OpenAPI operation exists but there is no controller mapping. “Partial” means only a schema-level or single-role part exists. FR-42 has a unit-level service operation but no admin endpoint or UI, so it is not counted as delivered.
@@ -150,12 +152,12 @@ The six contract-only operations are `GET /parcels`, `PATCH /parcels/{id}/status
 | NFR-4 | One handover per pickup code under concurrency | Verified | Concurrent confirmation test |
 | NFR-5 | One active parcel per storage location | Verified | Partial unique index and concurrency test |
 | NFR-7 | Pickup code is single-use and time-limited | Verified | Verification tests for used and expired codes |
-| NFR-3 | Every endpoint authorises by role | Verified | Endpoint role matrix |
+| NFR-3 | Every protected endpoint authorises server-side by role | Verified | Endpoint role matrix |
 | NFR-6 | Operator comes from the session, not the request | Verified | Handover test; no `operatorId` field |
 | NFR-8 | Collection-point data separation | Partial | Schema and staff queries; owner/admin join table missing |
-| NFR-11 | Sensitive operations audited; phones masked | Verified | Audit aspect, masking and handover tests |
+| NFR-11 | Parcel, location and handover changes audited; phones masked | Verified | Audit aspect, masking and handover tests |
 | NFR-10 | Usable at 375 px | Not verified | No viewport or cross-browser test |
-| NFR-12 | Overdue fee matches an independent recalculation | Not verified | Fee engine is not implemented |
+| NFR-12 | Overdue fee accurate to the cent | Not verified | Fee engine is not implemented; 20-case recalculation is the planned check |
 | NFR-13 | Test suite green on every `develop` merge | Verified at evidence commit | CI run 43009104923 |
 | NFR-14 | One-command startup and versioned schema | Verified | Compose smoke test and Flyway migrations |
 

@@ -4,7 +4,7 @@
 |---|---|
 | Purpose | Reconcile the SRS Must baseline with what the repository actually implements |
 | Code baseline | `develop` `3321f04` (2026-11-20) |
-| SRS baseline | SRS v0.11, 32 Must FRs and 14 NFRs |
+| SRS baseline | SRS v0.12: 32 approved Must FRs and 14 Must-priority NFRs (proposed) |
 | Owner | R1, for R2/R8 review |
 | Status | Final-report supporting evidence, 2026-11-29 |
 
@@ -32,7 +32,7 @@ completion.
 
 | Category | Count | Meaning |
 |---|---:|---|
-| Must FRs in SRS v0.11 | 32 | The approved product baseline |
+| Must FRs in SRS v0.12 | 32 | The approved product baseline |
 | Implemented and tested | 11 | Code exists and at least one current test or browser verification covers it |
 | Contract-only | 6 | OpenAPI operation exists, no controller mapping; four serve Must read paths, one is the superseded status path, one is deferred |
 | Not built or partial | 15 | No controller, no UI, or only a schema-level part exists |
@@ -63,7 +63,7 @@ FR-21, FR-22, FR-25 and FR-45. The RTM previously marked only seven as
 | FR-17 | Reject duplicate waybill | Implemented / tested | `ParcelRegistrationIntegrationTest.databaseUniqueConstraintRejectsADuplicateTrackingNo` |
 | FR-18 | Register a batch of 1-50 | Implemented / tested | `ParcelBatchServiceTest`, `ParcelRegistrationIntegrationTest` batch cases, `parcel-create.spec.js` |
 | FR-21 | Verify active pickup code | Implemented / tested | `PickupVerificationServiceTest`, `PickupHandoverIntegrationTest` |
-| FR-22 | Record handover with session operator | Implemented / tested | `PickupHandoverIntegrationTest.confirmationUpdatesTheShelfSafelyAndWritesOneMaskedAuditEntry` |
+| FR-22 | Record handover with the operator who confirmed it | Implemented / tested | `PickupHandoverIntegrationTest.confirmationUpdatesTheShelfSafelyAndWritesOneMaskedAuditEntry` |
 | FR-25 | Audit one handover | Implemented / tested | `PickupHandoverIntegrationTest.repeatConfirmation...`, `AuditLogPersistenceIntegrationTest` |
 | FR-26 | Owner daily summary | Not built | `/dashboard` placeholder; no report endpoint |
 | FR-27 | Owner views parcels | Not built | `GET /parcels` missing; owner scoping missing |
@@ -76,7 +76,7 @@ FR-21, FR-22, FR-25 and FR-45. The RTM previously marked only seven as
 | FR-42 | Admin disables account | Not built | `UserService` has a unit-level operation; no admin endpoint/UI |
 | FR-43 | Admin creates collection point | Not built | Table exists; no endpoint/UI |
 | FR-45 | Role-based access control | Implemented / tested | `AuthSecurityIntegrationTest` complete role matrix |
-| FR-46 | Scoped records carry point id | Partial | `collection_point_id` on five tables; owner/admin join table missing |
+| FR-46 | Record the collection point on scoped records | Partial | `collection_point_id` on five tables; owner/admin join table missing |
 | FR-47 | Admin audit across all points | Not built | No query endpoint; `/audit` placeholder |
 
 ## 4. NFR reconciliation
@@ -93,8 +93,8 @@ FR-21, FR-22, FR-25 and FR-45. The RTM previously marked only seven as
 | NFR-8 | Collection-point data separation | Partial | Schema and staff queries; owner/admin scoping incomplete |
 | NFR-9 | Actionable error messages | Partial | `ApiExceptionHandler` + `ErrorState`; not every error path audited |
 | NFR-10 | Usable at 375 px | Not verified | No automated viewport or manual acceptance evidence |
-| NFR-11 | Audit sensitive operations / mask phones | Verified | `AuditLogAspectTest`, `AuditPayloadSanitizerTest`, handover integration test |
-| NFR-12 | Overdue fee matches recalculation | Not verified | Fee engine not implemented |
+| NFR-11 | Audit parcel/location/handover changes and mask phones | Verified | `AuditLogAspectTest`, `AuditPayloadSanitizerTest`, handover integration test |
+| NFR-12 | Overdue fee accurate to the cent | Not verified | Fee engine not implemented |
 | NFR-13 | Tests green on every develop merge | Verified at evidence commit | CI run `43009104923`; five jobs green |
 | NFR-14 | One-command startup / versioned schema | Verified | `docker-smoke`; `V1`-`V4` Flyway migrations |
 

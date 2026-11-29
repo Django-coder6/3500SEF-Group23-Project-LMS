@@ -189,7 +189,6 @@ def build() -> None:
     lines = SOURCE.read_text(encoding="utf-8").splitlines()
     title_done = False
     subtitle_done = False
-    appendix_started = False
 
     i = 0
     while i < len(lines):
@@ -223,9 +222,8 @@ def build() -> None:
                 run.font.color.rgb = NAVY
                 title_done = True
             else:
-                if value.startswith("Appendix ") and not appendix_started:
+                if value.startswith("Appendix "):
                     document.add_page_break()
-                    appendix_started = True
                 document.add_heading(value, level=1)
             continue
 
