@@ -125,10 +125,11 @@ The report is now in its final layout:
 - Delivery reconciliation: [scope-and-delivery.md](docs/07-report/scope-and-delivery.md)
 - Requirements compliance audit: [requirements-compliance-audit.md](docs/01-requirements/requirements-compliance-audit.md)
 
-The report body is **986 visible words / 920 body prose words**. Appendices A–C
+The report body is **986 visible words / 920 body prose words**. Appendices A–D
 are supporting material and are excluded from the 1,000-word count. Appendix A
 defines FRs and NFRs and explains the 47/14 counts; Appendix B lists all 32 Must
-FRs; Appendix C lists all 14 NFRs and their verification status.
+FRs; Appendix C lists all 14 NFRs and their verification status; Appendix D
+records the process, architecture, testing and evolution evidence.
 
 Rebuild the DOCX and figures with:
 
