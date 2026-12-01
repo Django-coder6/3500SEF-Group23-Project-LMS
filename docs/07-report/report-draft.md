@@ -5,48 +5,48 @@ https://github.com/Django-coder6/3500SEF-Group23-Project-LMS
 
 # 1. The Problem and the Context
 
-Community collection points receive bulk parcels for local residents. Staff already use digital tools: among seven staff respondents, three use spreadsheets, two use existing software, and two use chat histories. Because records are fragmented, staff cannot reliably answer where a parcel is or who collected it.
+Community collection points receive bulk parcels for local residents. Among seven surveyed staff, three use spreadsheets, two use existing software, and two use chat histories. Because records are fragmented, staff cannot reliably verify parcel locations or handover history.
 
-Four role-specific questionnaires (29 responses) put different problems first: late or missing notification for 4 of 11 residents, and batch registration for 4 of 7 staff. The project builds a web system that records parcel locations, issues pickup codes, and audits every handover.
+Four role-specific questionnaires (29 responses) prioritized late arrival notifications (4/11 residents) and batch registration (4/7 staff). The project designed a role-based web system to record parcel locations, issue pickup codes, and audit handovers; the assessed increment is the staff intake-to-handover slice.
 
 # 2. Process
 
-The project spans eight weeks across five sprints: Sprint 0 and Sprint 1 one week each, then three two-week sprints. Every task has an ID, owner and folder in `PLAN.md`; completion requires its artefact.
+The project spans eight weeks across five sprints: one-week Sprints 0 and 1, followed by three two-week sprints. Every task in `PLAN.md` has an ID, owner, folder, and required artefact.
 
-We used a hybrid incremental and plan-driven model: two-week sprints, a product backlog and retrospectives inside a fixed SRS/architecture baseline and change log. This fitted a fixed calendar with moving requirements: waterfall would freeze the wrong scope, pure Scrum would under-produce the artefact trail. `team-charter.md` sets a Wednesday checkpoint, Sunday logbook deadline, non-author review and protected branches; a change not in `change-log.md` did not happen. Design held; requirements did not: documents changed in week 3, after coding, and `RSK-01`'s no-buffer risk spilled into build. Figure 1 shows the cadence; Appendix D.1 records the sprint evidence.
+We adopted a hybrid incremental and plan-driven model: two-week sprints, a backlog, and retrospectives inside a fixed SRS/architecture baseline and change log. This suited a fixed calendar with evolving requirements: waterfall would freeze the wrong scope, while pure Scrum would under-produce the artefact trail. `team-charter.md` enforces Wednesday checkpoints, Sunday logbooks, non-author PR reviews, protected branches, and mandatory `change-log.md` entries. Architecture held, but requirements shifted in week 3 after coding began, spilling `RSK-01`'s no-buffer risk into build. Figure 1 shows the cadence; Appendix D.1 records sprint evidence.
 
 ![Figure 1](figures/fig1-process.png)
 *Figure 1. Hybrid process and sprint cadence.*
 
 # 3. Requirements Engineering
 
-Four role questionnaires (29 responses) drove scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), delegated collection excluded (0/11). Personas and journey maps grounded the findings. The SRS states 47 FRs and 14 NFRs with rationale, MoSCoW priority and a verification method; FRs state services, while NFRs state quality constraints (Appendix A; Appendix B lists every Must FR). A three-respondent prototype walkthrough closed 14 findings, and every change carries a before/reason/after/impact record. The RTM maps all 46 Must requirements to a design artefact and a reserved test, but delivery is narrower: 32 Must FRs, of which 11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial. The increment is the staff intake-to-handover slice.
+Questionnaires (29 responses) shaped scope: batch registration became Must (4/7 staff), location recommendation was demoted (0/7), and delegated collection was excluded (0/11). Personas and journey maps grounded these findings. The SRS defines 47 FRs and 14 NFRs with rationale, MoSCoW priority, and verification methods (Appendix A; Appendix B lists every Must FR). A three-respondent prototype walkthrough closed 14 findings, and every change logs before/reason/after/impact. Ethically, questionnaires were anonymised, personas omitted personal identifiers, phone numbers are masked (`NFR-11`), and handovers are audited (`CR-007`). The RTM maps all 46 Must requirements to design artefacts and reserved tests, though delivery covers the staff intake-to-handover slice: of 32 Must FRs, 11 are implemented and tested, 6 are contract-only, 2 are partial, and 13 are not built.
 
 # 4. System Modeling
 
-Twelve PlantUML sources cover context, use-case, interaction, class, activity and state views, each traced to the SRS, ERD or OpenAPI. The parcel state machine reduces seven statuses to three — `registered`, `shelved`, `collected` — because the others described courier stages outside the system boundary. Exceptions are a separate `open → processing → resolved` record, so a damage or loss case does not corrupt the parcel's physical state. The models are not decoration: tracing them exposed two contract defects (`operatorId`, missing `409`), both fixed. A final reconciliation removed a Courier actor that contradicted SRS 2.3 and marked deferred recommendation/notification flows as design options, not as-built. Appendix D.2 records the model set.
+Twelve PlantUML sources cover context, use-case, interaction, class, activity, and state views, each traced to the SRS, ERD, or OpenAPI. The parcel state machine narrows seven statuses to three—`registered`, `shelved`, `collected`—excluding external courier stages outside the system boundary. Exceptions use a separate `open → processing → resolved` lifecycle so damage or loss cases never corrupt physical parcel state. Tracing the models exposed two contract defects (`operatorId`, missing `409`), both fixed. Final reconciliation removed a Courier actor conflicting with SRS 2.3, distinguished design options from as-built behaviour, and aligned all twelve models with the ERD and OpenAPI. Appendix D.2 records the model set.
 
 # 5. Architectural and Database Design
 
-Five ADRs (ADR-002–006) record the architecture and alternatives. `ADR-002` fixes a layered monolith: Vue SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL and Flyway. We rejected microservices because four developers had eight weeks and handover needs one transaction across parcel, location and audit. Figure 2 is the runtime view: Nginx serves the SPA and proxies `/api`; JWT/RBAC guard the boundary; services own transactions; an audit aspect writes one row in the same transaction; locks and constraints enforce one active parcel per location; optimistic locking guards parcel state. `ADR-006` records these concurrency and audit choices; Appendix D.2 records the ADRs and schema.
+Five ADRs (ADR-002–006) record architectural choices and alternatives. `ADR-002` selects a layered monolith: Vue SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL, and Flyway. We rejected microservices because four developers had eight weeks and handover requires one ACID transaction across parcel, location, and audit. Figure 2 shows the runtime view: Nginx serves the SPA and proxies `/api`; JWT/RBAC guard endpoints; services own transactions; an audit aspect writes one row per transaction; row locks and constraints enforce one active parcel per location; optimistic locking guards parcel state. `ADR-006` captures these concurrency and audit decisions; Appendix D.2 records the ADRs and schema.
 
 ![Figure 2](figures/fig2-architecture.png)
 *Figure 2. Runtime architecture and deployment of the delivered slice.*
 
 # 6. Design and Implementation
 
-Design and implementation share a contract-first boundary. An OpenAPI baseline was published before frontend work, so Vue and Spring could build in parallel; later changes were controlled through the change log. Six operations across six path templates remain contract-only. The frontend uses one Axios wrapper and design tokens; the backend keeps state changes in services, uses Flyway for every schema change, and writes audit rows through one aspect. Login, intake, locations and pickup are working; ten routes remain placeholders. Appendix D.2 lists the API status.
+An OpenAPI baseline established a contract-first boundary so Vue and Spring built in parallel; subsequent changes went through the change log. Six operations across six path templates remain contract-only. The frontend uses one Axios wrapper and design tokens; the backend isolates state transitions in services, versions schemas with Flyway, and writes audit rows via one aspect. Login, intake, locations, and pickup work end-to-end across nine implemented API operations; ten frontend routes remain placeholders for deferred or unbuilt owner, admin, and resident views. Appendix D.2 lists API status.
 
 # 7. Testing and Validation
 
-Testing follows component, slice, integration, system and acceptance levels. Ninety backend tests include thirty-five Testcontainers tests in seven classes against PostgreSQL 16; the frontend adds sixty-eight. The post-merge run measures 88.8% line / 64.6% branch; JaCoCo reports but does not gate. Concurrency, idempotency, the role matrix, duplicate waybills and migrations are covered. The strongest defect came from reachability tracing, not a green test: handover tests inserted `shelved` directly, so they passed while the UI could not reach that state; `DEF-PARC-001/002` and `DEF-SEC-001` were fixed. System testing is thinner: three scripted API cases and three first-time-user observations with estimated times; no automated public-API E2E, performance or exhaustive 375 px check. We report that gap rather than treat coverage as release evidence. Figure 3 traces FR-12; Appendix C lists all 14 NFRs; Appendix D.3 records the test evidence.
+Testing spans component, slice, integration, system, and acceptance levels. Ninety backend tests (35 Testcontainers on PostgreSQL 16 across seven classes) and 68 frontend tests pass in CI (`43009104923`), measuring 88.8% line / 64.6% branch coverage (JaCoCo reports without gating) across concurrency, idempotency, RBAC, duplicate waybills, and migrations. The strongest defect came from reachability tracing, not a green test: handover tests inserted `shelved` directly while the UI could not reach that state, uncovering `DEF-PARC-001`, `DEF-PARC-002`, `DEF-SEC-001`, and `DEF-OPS-001` (all four P0s fixed and verified in CI). System testing is thinner—three scripted API cases and three first-time-user observations with estimated times, with no automated public-API E2E, performance, or exhaustive 375 px check—which we report openly rather than treat coverage as release proof. Figure 3 traces FR-12; Appendix C lists all 14 NFRs; Appendix D.3 records test evidence.
 
 ![Figure 3](figures/fig3-traceability.png)
 *Figure 3. FR-12 traceability from requirement to CI evidence.*
 
 # 8. Software Evolution
 
-Evolution is recorded, not remembered: 39 change records (24 implemented, 15 approved) carry before/reason/after/impact; six defects are closed; `v0.1.0` and `v0.2.0` are tagged. By maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling). The strongest case is `CR-028` → `CR-029`: a proposed `PENDING` slot could not be represented, so the design became “a parcel may be registered without a location”. Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes. Appendix D.4 classifies the change records.
+Thirty-nine change records (24 implemented, 15 approved) carry before/reason/after/impact; six defects are closed, and `v0.1.0` and `v0.2.0` are tagged. Maintenance spans corrective (`CR-034–036`, `DEF-PARC-001/002`), adaptive (`CR-001` stack migration, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register-and-shelve), and preventive (`CR-012` single-sourcing, `CR-027` quality gates) changes. Notably, `CR-028` → `CR-029` replaced an unrepresentable `PENDING` slot with location-optional registration. Pull-request CI guards against regression, though no post-`v0.2` release or major reengineering occurred beyond formatting and reachability fixes. Appendix D.4 classifies all records.
 
 # 9. Conclusion and Reflection
 
@@ -99,7 +99,7 @@ Using the lecture's product/organisational/external classification: NFR-1 to NFR
 
 ## A.4 The counts in one sentence
 
-47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 approved NFRs = **46 Must requirements**. Of the 32 Must FRs, **11 are implemented and tested, 6 are contract-only, and 15 are deferred or partial**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
+47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 approved NFRs = **46 Must requirements**. Of the 32 Must FRs, **11 are implemented/tested, 6 are contract-only, 2 are partial, and 13 are not built**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
 
 # Appendix B — The 32 Must FRs and their delivery status
 
@@ -204,7 +204,7 @@ The OpenAPI contract has 15 operations; 9 are implemented and 6 remain contract-
 | Acceptance | three first-time-user observations | pass; times estimated, not measured |
 | CI | five jobs at run `43009104923` | green at the evidence commit; no exhaustive every-merge audit |
 | Coverage | 88.8% line / 64.6% branch | reported; not a gate |
-| Defects | six defects, including three P0 | closed with evidence |
+| Defects | six defects, including four P0s | closed with evidence |
 | Gaps | no public-API E2E, performance test or exhaustive 375 px check; owner/admin scope, notification and fee engine not built | open |
 
 The most important testing insight is the fixture blind spot: the old handover tests inserted `shelved` directly, so they passed while the UI could not reach that state. That is why the report separates component evidence from system evidence.

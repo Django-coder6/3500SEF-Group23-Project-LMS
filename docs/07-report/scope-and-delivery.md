@@ -33,10 +33,11 @@ completion.
 | Category | Count | Meaning |
 |---|---:|---|
 | Must FRs in SRS v0.13 | 32 | The approved product baseline |
-| Implemented and tested | 11 | Code exists and at least one current test or browser verification covers it |
+| Implemented / tested | 11 | Code exists and at least one current test or browser verification covers it |
 | Contract-only | 6 | OpenAPI operation exists, no controller mapping; four serve Must read paths, one is the superseded status path, one is deferred |
-| Not built or partial | 15 | No controller, no UI, or only a schema-level part exists |
-| **Total** | **32** | 11 + 6 + 15 = 32 |
+| Partial | 2 | FR-34 and FR-46: only a schema-level or single-role part exists |
+| Not built | 13 | No controller or UI |
+| **Total** | **32** | 11 + 6 + 2 + 13 = 32 |
 
 The 11 implemented FRs are FR-1, FR-12, FR-14, FR-15, FR-16, FR-17, FR-18,
 FR-21, FR-22, FR-25 and FR-45. The RTM previously marked only seven as
