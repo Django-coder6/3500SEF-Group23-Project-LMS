@@ -3,11 +3,20 @@
 | Item | Detail |
 |---|---|
 | Status | Active |
-| Version | v1.1|
+| Version | v1.2 |
 
 All test cases must use the standard 12-column format. Copy the Markdown table below when creating a new test case:
 
 ## Naming Convention
+
+> **What this folder is.** The table at the end of this file is a register of
+> reserved test-case identifiers, not a set of executed cases. The executable
+> evidence lives in `backend/src/test/java/` and `frontend/tests/`. A full
+> 12-column case table is not yet written for every reserved identifier; the
+> RTM's `test case ID` column therefore means "mapped to a reserved ID", not
+> "executed and passed". This distinction is stated in the report's testing
+> section.
+
 ### Test Case ID
 - **Format**: `TC-<MODULE>-<nnn>`
 - **TC**: Test Case
@@ -132,3 +141,4 @@ To ensure comprehensive testing coverage, the following five aspects must be che
 |---|---|---|---|
 | v1.0 | Week 2 | First version recorded in this file. The test case format, the identifier conventions and the 59 reserved identifiers. `#171` adds cases to it. Any earlier edit is not listed: this file had no revision history until week 3, so records of those edits do not exist here. | R1 |
 | v1.1 | Week 3 | #171: added TC-PARC-006 (mixed batch partial success), TC-PARC-007 (all-invalid batch), and TC-PARC-008 (same-batch duplicate waybill), marked BLOCKED pending R6 ruling on #168. Reserved identifiers now 62. | R8 |
+| v1.2 | 2026-11-29 | Added the scope note: this is a register of reserved IDs, not a set of executed cases; executable evidence lives in the backend and frontend test trees. No test ID changed. | R1 |

@@ -8,8 +8,8 @@
 |---|---|
 | Task | T-50-19 |
 | Owner | R8 |
-| Version | v0.9 |
-| Status | Active, extended in Sprint 3 |
+| Version | v0.11 |
+| Status | Active, final reporting baseline |
 
 ## 1. Purpose and scope
 
@@ -38,7 +38,7 @@ integration and payment, because both are outside the system boundary.
 | Component | One class or one service method in isolation, with dependencies mocked | JUnit 5, Mockito | The developer who wrote it | `backend/src/test/java/` |
 | Slice | One controller with its request and response mapping, without a running server | MockMvc | The developer, reviewed by R8 | `backend/src/test/java/` |
 | Integration | Several components together, against a real PostgreSQL instance | JUnit 5 with Testcontainers or a Docker database | R8 | `docs/04-testing/reports/` |
-| System | A complete business flow through the running application | Manual scripted cases plus Playwright | R8 | `docs/04-testing/test-cases/` |
+| System | A complete business flow through the running application | Manual scripted cases; an automated Playwright E2E is not yet wired | R8 | `docs/04-testing/test-cases/` |
 | Performance | Response time and throughput targets under load | A load tool against the deployed build | R8 | `docs/04-testing/reports/` |
 | Acceptance | A person who has not used the system completes a task unaided | Manual, observed and timed | R8 | `docs/04-testing/reports/` |
 
@@ -161,6 +161,8 @@ case is referenced in the closing comment.
 | Sprint 3 | Second integration pass. Test cases for notifications, exceptions and stocktake. Overdue fee cases |
 | Sprint 4 | Full system testing across the five dimensions, performance, security and acceptance testing. Test report |
 
+**Status at the 2026-12-01 baseline:** three scripted system cases and three acceptance observations are recorded in `reports/`. Manual 375 × 812 registration and pickup checks exist in `evidence/W05-R4/` with no observed horizontal overflow. An automated public-API E2E, a performance test, a cross-browser pass and an exhaustive all-page 375 px check remain open; the report states this limitation rather than treating component coverage as release evidence.
+
 ## 11. Reporting
 
 Progress is reported in `docs/04-testing/reports/`, in three forms:
@@ -199,3 +201,5 @@ Progress is reported in `docs/04-testing/reports/`, in three forms:
 | v0.7 | Week 5 | Corrected the coverage claim: the 85.92/87.14 figures are historical and exclude pickup; the POM has no `jacoco:check`, so 60% is a target rather than a gate. Marked handover and location as implemented with coverage pending. | R1 |
 | v0.8 | Week 5 | Recorded the post-merge run `41658317363`: 87 tests, 0 skipped, 88.78% line and 64.64% branch coverage; added `Coverage-Report2.md`. | R1 |
 | v0.9 | Week 5 | Recorded the 90-test run `41977146617` on `b336754`: 35 Testcontainers tests in seven classes, coverage unchanged at 88.78% line / 64.64% branch; added `Coverage-Report3.md`. | R1 |
+| v0.10 | 2026-11-29 | Corrected the System-test tool column: Playwright is not wired, so the evidence is manual scripted cases. Added the final status of the incomplete system/performance/375 px checks and pointed the report at the limitation. | R1 |
+| v0.11 | 2026-12-01 | Recorded the manual 375 × 812 registration/pickup evidence in `evidence/W05-R4/`; narrowed the open gap to an exhaustive all-page/cross-browser check. NFR-10 and NFR-13 are now reported as partial, not verified. | R1 |
