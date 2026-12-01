@@ -5,16 +5,16 @@
 | Task | T-20-14 |
 | Owner | R1 |
 | Status | Final text drafted; figures and PDF generated; submission check pending |
-| Version | v0.12 |
+| Version | v0.13 |
 | Deadline | 2026-12-08 |
 | Limit | Not more than 1000 words, source code excluded |
 | Submitted by | the leader only, as a PDF through the OLE assignment link |
 
-**Final count (2026-12-01):** `report-draft.md` is **988 visible body words**
-including the title block, GitHub URL, headings and figure captions, and **922
+**Final count (2026-12-01):** `report-draft.md` is **940 visible body words**
+including the title block, GitHub URL, headings and figure captions, and **874
 body prose words** excluding those. The four appendices are supporting material
 and are excluded from the 1,000-word count. The per-section table below is the
-planning budget, not the final measurement. The final body is 12 words inside
+planning budget, not the final measurement. The final body is 60 words inside
 the 1000-word limit; do not add prose without re-counting.
 
 ## First line of the report
@@ -124,4 +124,5 @@ The team would freeze requirements before design and write the traceability matr
 | v0.9 | 2026-11-29 | Restored the supporting appendices after the review feedback: Appendix A defines FR/NFR and explains the 47/14 counts and the stable NFR IDs; Appendix B lists all 32 Must FRs with delivery status; Appendix C lists all 14 NFRs with verification status. CR-038 (the Lecture 4 compliance pass) is the 38th change record. The body remains under 1,000 words; the appendices are explicitly excluded and are not counted. | R1 |
 | v0.10 | 2026-11-29 | R2 approved all 14 NFR priorities; the report now says 46 approved Must requirements. FR-46 stays a labelled cross-cutting data requirement. CR-039 is the 39th change record. Body count remains 986 visible / 920 prose; appendices excluded. | R1 |
 | v0.11 | 2026-11-30 | Added Appendix D, the detail layer the body points to: D.1 sprint evidence, D.2 ADRs and API status, D.3 testing evidence, D.4 evolution cases. Added cross-references from body sections 2–8 to A/B/C/D. Body count remains 986 visible / 920 prose; appendices excluded. | R1 |
-| v0.12 | 2026-12-01 | Review corrections: NFR-10 and NFR-13 are partial (manual 375 × 812 evidence; CI at one evidence commit), the contract wording now says “initial baseline, later changes controlled”, Section 4 points to Appendix D.2, ADR-004 is described as a deterministic rule deferred by CR-023, the six contract-only operations are correctly counted as six path templates, and page 1 has no running header so the GitHub URL is literally the first line. Body count is 988 visible / 922 prose; appendices excluded. | R1 |
+| v0.12 | 2026-12-01 | Review corrections: NFR-10 and NFR-13 are partial (manual 375 × 812 evidence; CI at one evidence commit), the contract wording now says “initial baseline, later changes controlled”, Section 4 points to Appendix D.2, ADR-004 is described as a deterministic rule deferred by CR-023, the six contract-only operations are correctly counted as six path templates, and page 1 has no running header so the GitHub URL is literally the first line. Body count was 988 visible / 922 prose; appendices excluded. | R1 |
+| v0.13 | 2026-12-01 | Adopted the final PR #350 review body: added the CILO 6 ethics sentence, changed the Must-FR split to 11 implemented/tested + 6 contract-only + 2 partial + 13 not built, and corrected Appendix D.3 to four P0s. Body count 940 visible / 874 prose; appendices excluded. | R1 |
