@@ -115,7 +115,7 @@ operations are:
 | `GET /my-parcels/{id}/pickup-code` | FR-8 | Resident code retrieval |
 | `POST /locations/recommend` | FR-19, FR-20 | Deferred under CR-023 |
 
-Saying "six operations across five path templates" is the precise version:
+Saying "six operations across six path templates" is the precise version:
 `/parcels/{id}/status` and `/parcels/{id}/location` are separate operations,
 and the resident list/detail are two operations on two templates.
 
