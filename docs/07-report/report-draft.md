@@ -97,9 +97,30 @@ The IDs are stable identifiers, not rank. The numbering is not sequential by cat
 
 Using the lecture's product/organisational/external classification: NFR-1 to NFR-12 are product requirements; NFR-13 (green CI) and NFR-14 (one-command startup and versioned migrations) are organisational/implementation requirements; there are no external requirements because courier, payment and SMS integration are out of scope. The quality-attribute table above cuts across that classification rather than replacing it.
 
-## A.4 The counts in one sentence
+## A.4 How the counts fit together
 
-47 FR + 14 NFR = **61 requirements**. 32 approved Must FRs + 14 approved NFRs = **46 Must requirements**. Of the 32 Must FRs, **11 are implemented/tested, 6 are contract-only, 2 are partial, and 13 are not built**. “Mapped” in the RTM means a reserved test ID, not an executed test. Appendix B lists the 32 Must FRs; Appendix C lists the 14 NFRs.
+The report combines three totals: **61 total requirements**, **46 Must requirements**, and the **32 Must FRs** whose delivery status is tracked. The tables separate each layer.
+
+| Layer | Count | Why |
+|---|---:|---|
+| Total functional requirements | 47 | 10 resident + 15 staff + 14 owner + 8 administrator |
+| Total non-functional requirements | 14 | five quality categories |
+| **Total requirements** | **61** | **47 FR + 14 NFR** |
+| Must FRs | 32 | the approved Must subset of the 47 FRs |
+| Must NFRs | 14 | all 14 approved as Must |
+| **Approved Must baseline** | **46** | 32 Must FRs + 14 Must NFRs |
+
+Within the 32 Must FRs:
+
+| Delivery status | Count | Meaning |
+|---|---:|---|
+| Implemented / tested | 11 | code plus a current test or browser check |
+| Contract-only | 6 | OpenAPI operation exists; no controller or UI |
+| Partial | 2 | incomplete cross-cutting scope (FR-34 and FR-46) |
+| Not built | 13 | no controller and no UI |
+| **Total** | **32** | 11 + 6 + 2 + 13 = 32 |
+
+The six contract-only items are also not implemented; they are listed separately because the API contract exists. “Mapped” in the RTM means a design/code/test mapping, not an executed test. Appendix B lists all 32 Must FRs; Appendix C lists all 14 NFRs.
 
 # Appendix B — The 32 Must FRs and their delivery status
 
