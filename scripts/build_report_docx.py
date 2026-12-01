@@ -142,6 +142,9 @@ def build() -> None:
     section.right_margin = Cm(2.2)
     section.header_distance = Cm(1.0)
     section.footer_distance = Cm(0.9)
+    # The course requires the GitHub URL to be the first line of the report.
+    # Keep the running header off page 1 so the URL is literally the first text.
+    section.different_first_page_header_footer = True
 
     styles = document.styles
     normal = styles["Normal"]
@@ -228,7 +231,10 @@ def build() -> None:
             continue
 
         if line.startswith("## "):
-            document.add_heading(line[3:].strip(), level=2)
+            heading = line[3:].strip()
+            if heading.startswith("A.3"):
+                document.add_page_break()
+            document.add_heading(heading, level=2)
             continue
 
         if line.startswith("**COMP "):

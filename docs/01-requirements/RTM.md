@@ -1,8 +1,8 @@
 # Requirements Traceability Matrix
 
-| Version | v1.2 |
+| Version | v1.3 |
 |---|---|
-| Date | 2026-11-29 |
+| Date | 2026-12-01 |
 | Owner | R8 Wu Kehao |
 | Source | SRS.md (FR: Chapter 3, NFR: Chapter 4) |
 | Related | #77, test-plan.md, test-cases/README.md |
@@ -25,6 +25,7 @@ SRS v0.13 approves the 32 FR Musts and the 14 NFR Musts as the product requireme
 | v1.0 | 2026-11-29 | Final report reconciliation: corrected the Must counts to 32 FR + 14 NFR = 46; removed the stale "NFR-3 vacant" note; marked FR-15, FR-16, FR-17 and FR-18 `implemented` against the current tests and UI; removed the Courier actor conflict from FR-18; closed GAP 3 and GAP 5. No requirement priority changed. | R1 |
 | v1.1 | 2026-11-29 | Lecture 4 compliance follow-up: summarized the reframed FR-22/FR-46 and NFR-3/8/11/12; reconciled ten NFR statuses (8 tested, 2 partial, 4 designed); added the 32-approved-FR/14-proposed-NFR note and the `implemented (partial)` status definition. No priority changed. | R1 |
 | v1.2 | 2026-11-29 | R2 approved all 14 NFR priorities as Must; the NFR priority cells now read `Must (approved)` and the coverage note no longer says “proposed”. FR-46 remains a labelled cross-cutting data requirement. No implementation status changed. | R1, approved by R2 |
+| v1.3 | 2026-12-01 | Review correction: NFR-10 is `implemented (partial)` on the manual 375 × 812 registration/pickup checks, and NFR-13 is `tested (partial)` on the evidence-commit CI run; the report Appendix C summary is 7 verified / 4 partial / 3 not verified. No priority changed. | R1 |
 
 ## Column definitions
 
@@ -119,10 +120,10 @@ SRS v0.13 approves the 32 FR Musts and the 14 NFR Musts as the product requireme
 | NFR-7 | A pickup code is single use and time limited | Must (approved) | `test-plan.md` §6 pickup code single use and expiry; `FR-21` | `ERD.md` `PickupCode.status` (used/expired), `expiresAt`, `usedAt`; `docs/02-design/uml/class-parcel-and-location.puml` (`PickupCodeStatus` enum); `openapi.yaml` `PickupCode.status` enum + `expiresAt`/`usedAt`; `docs/02-design/uml/state-pickup-code.puml` (`Active --> Used : confirm handover` = single use; `Active --> Expired : reach expiry time` = time limited; `Used` / `Expired` / `Revoked` are all terminal and cannot return to `Active`); `docs/02-design/uml/sequence-resident-pickup.puml` (three rejection branches: `code not found` / `code expired or revoked` / `code already used`); `docs/02-design/uml/activity-handover.puml` ("Pickup code expired?" / "Pickup code already used?" two rejection branches) | `backend/.../pickup/` | TC-PICK-002 | tested (PickupVerificationServiceTest + PickupHandoverIntegrationTest; CI 43009104923) |
 | NFR-8 | A user cannot read or change another point's records | Must (approved) | `survey-results.md` §7 row 5 (A5); `ADR-002`; `FR-46` | `ERD.md` `collectionPointId` on five entities (CR-021); issue #127 (migration outstanding); `ADR-002`; `docs/02-design/uml/usecase-oversight-and-administration.puml` (all Owner use cases scoped to "owned points", Admin audit scoped to "all points" — the only design-level semantic evidence for isolation) | `backend/.../` (cross-cutting: entity layer); `backend/.../security/` | TC-OWN-011 | implemented (partial: schema and staff scope; owner/admin join table missing) |
 | NFR-9 | Every error names what failed and what to do next | Must (approved) | Scope boundaries §3.0; `survey-results.md` §8 | `openapi.yaml` `ErrorResponse` schema; `design-system.md` §10 `ErrorState` (normalised `{status, code, message}`) | `frontend/src/components/`; `backend/.../exception/` | TC-UI-001 | implemented (partial: shared error handler and ErrorState; not every path) |
-| NFR-10 | The system is usable at 375 px with no horizontal scroll | Must (approved) | `survey-results.md` §7 row 6 (Resident R2, 9/11) | `design-system.md` §13 responsive rules (375 px baseline) + §14 accessibility; `frontend-page-map.md` all pages at 375 px | `frontend/src/styles/`; `frontend/src/components/` | TC-UI-002 | designed |
+| NFR-10 | The system is usable at 375 px with no horizontal scroll | Must (approved) | `survey-results.md` §7 row 6 (Resident R2, 9/11) | `design-system.md` §13 responsive rules (375 px baseline) + §14 accessibility; `frontend-page-map.md` all pages at 375 px | `frontend/src/styles/`; `frontend/src/components/` | TC-UI-002 | implemented (partial: manual 375 x 812 registration/pickup checks; no exhaustive all-page or cross-browser test) |
 | NFR-11 | Parcel, location and handover changes are audited; phones masked | Must (approved) | `FR-25`, `FR-47`; `survey-results.md` §7 row 4 (phone masking); SRS §4.3 | `ERD.md` `AuditLog` (actorId, action, targetType, targetId, before, after); `openapi.yaml` `Parcel.recipientPhone` description (masked as `138****8888`); **GAP:** audit query endpoint missing | `backend/.../audit/`; `backend/.../user/` (masking in responses) | TC-AUD-005 | tested (audit/masking tests + handover integration test; CI 43009104923) |
 | NFR-12 | The overdue fee is accurate to the cent | Must (approved) | `test-plan.md` §6 overdue fee calculation; `FR-39` | `ERD.md` `Setting`; `docs/02-design/overdue-fee-rules.md`; `test-plan.md` §6; **GAP:** no fee endpoint in openapi.yaml | `backend/.../report/` (or `fee/`) | TC-FEE-002 | designed |
-| NFR-13 | The test suite stays green on every commit to `develop` | Must (approved) | `CONTRIBUTING.md` review rule; issue #73 | `.github/workflows/ci.yml`; `CONTRIBUTING.md` review rule | `.github/workflows/ci.yml` | TC-OPS-002 | tested (CI run 43009104923, five jobs green) |
+| NFR-13 | The test suite stays green on every commit to `develop` | Must (approved) | `CONTRIBUTING.md` review rule; issue #73 | `.github/workflows/ci.yml`; `CONTRIBUTING.md` review rule | `.github/workflows/ci.yml` | TC-OPS-002 | tested (partial: CI at evidence commit 43009104923; every-merge history not exhaustively re-audited) |
 | NFR-14 | One command starts the system; schema changes use versioned migrations | Must (approved) | `ADR-005`; `PLAN.md` Sprint 2 | `ADR-005`; `backend/src/main/resources/db/migration/`; `docker-compose.yml` | `backend/src/main/resources/db/migration/`; `docker-compose.yml` | TC-OPS-003 | tested (docker-smoke and Flyway; CI 43009104923) |
 
 ## Status before submission

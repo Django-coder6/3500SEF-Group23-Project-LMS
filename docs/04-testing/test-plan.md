@@ -8,7 +8,7 @@
 |---|---|
 | Task | T-50-19 |
 | Owner | R8 |
-| Version | v0.10 |
+| Version | v0.11 |
 | Status | Active, final reporting baseline |
 
 ## 1. Purpose and scope
@@ -161,7 +161,7 @@ case is referenced in the closing comment.
 | Sprint 3 | Second integration pass. Test cases for notifications, exceptions and stocktake. Overdue fee cases |
 | Sprint 4 | Full system testing across the five dimensions, performance, security and acceptance testing. Test report |
 
-**Status at the 2026-11-29 baseline:** three scripted system cases and three acceptance observations are recorded in `reports/`. An automated public-API E2E, a performance test, a cross-browser pass and a measured 375 px check remain open; the report states this limitation rather than treating component coverage as release evidence.
+**Status at the 2026-12-01 baseline:** three scripted system cases and three acceptance observations are recorded in `reports/`. Manual 375 × 812 registration and pickup checks exist in `evidence/W05-R4/` with no observed horizontal overflow. An automated public-API E2E, a performance test, a cross-browser pass and an exhaustive all-page 375 px check remain open; the report states this limitation rather than treating component coverage as release evidence.
 
 ## 11. Reporting
 
@@ -202,3 +202,4 @@ Progress is reported in `docs/04-testing/reports/`, in three forms:
 | v0.8 | Week 5 | Recorded the post-merge run `41658317363`: 87 tests, 0 skipped, 88.78% line and 64.64% branch coverage; added `Coverage-Report2.md`. | R1 |
 | v0.9 | Week 5 | Recorded the 90-test run `41977146617` on `b336754`: 35 Testcontainers tests in seven classes, coverage unchanged at 88.78% line / 64.64% branch; added `Coverage-Report3.md`. | R1 |
 | v0.10 | 2026-11-29 | Corrected the System-test tool column: Playwright is not wired, so the evidence is manual scripted cases. Added the final status of the incomplete system/performance/375 px checks and pointed the report at the limitation. | R1 |
+| v0.11 | 2026-12-01 | Recorded the manual 375 × 812 registration/pickup evidence in `evidence/W05-R4/`; narrowed the open gap to an exhaustive all-page/cross-browser check. NFR-10 and NFR-13 are now reported as partial, not verified. | R1 |

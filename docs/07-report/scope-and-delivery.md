@@ -92,13 +92,13 @@ FR-21, FR-22, FR-25 and FR-45. The RTM previously marked only seven as
 | NFR-7 | Pickup code single use / expiring | Verified | `PickupVerificationServiceTest`, `PickupHandoverIntegrationTest` |
 | NFR-8 | Collection-point data separation | Partial | Schema and staff queries; owner/admin scoping incomplete |
 | NFR-9 | Actionable error messages | Partial | `ApiExceptionHandler` + `ErrorState`; not every error path audited |
-| NFR-10 | Usable at 375 px | Not verified | No automated viewport or manual acceptance evidence |
+| NFR-10 | Usable at 375 px | Partial | Manual 375 × 812 registration/pickup checks, no observed horizontal overflow; no exhaustive all-page/cross-browser test |
 | NFR-11 | Audit parcel/location/handover changes and mask phones | Verified | `AuditLogAspectTest`, `AuditPayloadSanitizerTest`, handover integration test |
 | NFR-12 | Overdue fee accurate to the cent | Not verified | Fee engine not implemented |
-| NFR-13 | Tests green on every develop merge | Verified at evidence commit | CI run `43009104923`; five jobs green |
+| NFR-13 | Tests green on every develop merge | Partial | CI at evidence commit `43009104923`; historical every-merge compliance supported by branch protection, not exhaustively re-audited |
 | NFR-14 | One-command startup / versioned schema | Verified | `docker-smoke`; `V1`-`V4` Flyway migrations |
 
-Summary: **8 verified, 2 partial, 4 not verified** out of 14 NFRs.
+Summary: **7 verified, 4 partial, 3 not verified** out of 14 NFRs.
 
 ## 5. The six contract-only operations
 

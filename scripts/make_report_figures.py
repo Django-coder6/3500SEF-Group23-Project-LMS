@@ -109,9 +109,9 @@ def figure_process() -> None:
 
     # The two tracks
     d.text((80, 150), "PLAN-DRIVEN SPINE  |  WBS + owners + change log + RTM + baseline at the end of Sprint 1",
-           font=font(18, True), fill=BLUE)
+           font=font(20, True), fill=BLUE)
     d.text((80, 660), "INCREMENTAL LOOP  |  demo -> review -> retrospective -> next increment",
-           font=font(18, True), fill=TEAL)
+           font=font(20, True), fill=TEAL)
 
     track_y = 320
     d.line([(110, track_y), (1690, track_y)], fill=LINE, width=10)
@@ -127,11 +127,11 @@ def figure_process() -> None:
     for x, (name, weeks, goal, tag, fill, accent) in zip(xs, sprints):
         # node
         d.ellipse((x - 22, track_y - 22, x + 22, track_y + 22), fill=accent, outline=WHITE, width=4)
-        d.text((x, 250), name, font=font(25, True), fill=INK, anchor="ma")
-        d.text((x, 282), weeks, font=font(17), fill=GREY, anchor="ma")
-        box(d, (x - 155, 365, x + 155, 475), fill, outline=accent, radius=16, width=2)
-        text(d, (x, 385), goal, size=18, color=INK, anchor="ma", max_width=270)
-        d.text((x, 505), tag, font=font(17, True), fill=accent, anchor="ma")
+        d.text((x, 248), name, font=font(27, True), fill=INK, anchor="ma")
+        d.text((x, 283), weeks, font=font(19), fill=GREY, anchor="ma")
+        box(d, (x - 155, 365, x + 155, 485), fill, outline=accent, radius=16, width=2)
+        text(d, (x, 388), goal, size=20, color=INK, anchor="ma", max_width=270)
+        d.text((x, 515), tag, font=font(19, True), fill=accent, anchor="ma")
 
     # Loop callouts
     # The loop is stated as a single line under the timeline so it cannot

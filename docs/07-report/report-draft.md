@@ -28,18 +28,18 @@ Twelve PlantUML sources cover context, use case, interaction, class, activity an
 
 # 5. Architectural and Database Design
 
-Four ADRs record the architecture and alternatives. `ADR-002` fixes a layered monolith: Vue SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL and Flyway. We rejected microservices because four developers had eight weeks and handover needs one transaction across parcel, location and audit. Figure 2 is the runtime view: Nginx serves the SPA and proxies `/api`; JWT/RBAC guard the boundary; services own transactions; an audit aspect writes one row in the same transaction; locks and constraints enforce one active parcel per location; optimistic locking guards parcel state. `ADR-006` records these concurrency and audit choices; Appendix D.2 records the ADRs and schema.
+Five ADRs (ADR-002 to ADR-006) record the architecture and alternatives. `ADR-002` fixes a layered monolith: Vue SPA, REST contract, Spring Boot controller/service/repository, PostgreSQL and Flyway. We rejected microservices because four developers had eight weeks and handover needs one transaction across parcel, location and audit. Figure 2 is the runtime view: Nginx serves the SPA and proxies `/api`; JWT/RBAC guard the boundary; services own transactions; an audit aspect writes one row in the same transaction; locks and constraints enforce one active parcel per location; optimistic locking guards parcel state. `ADR-006` records these concurrency and audit choices; Appendix D.2 records the ADRs and schema.
 
 ![Figure 2](figures/fig2-architecture.png)
 *Figure 2. Runtime architecture and deployment of the delivered slice.*
 
 # 6. Design and Implementation
 
-Design and implementation share a contract-first boundary. The OpenAPI contract was frozen before frontend feature work, so Vue pages and Spring services could be built in parallel; six operations across five path templates remain contract-only. The frontend uses one Axios wrapper and semantic design tokens; the backend keeps state changes in services, uses Flyway for every schema change, and writes audit rows through one aspect. Login, intake, locations and pickup are working; ten routes remain placeholders. Appendix D.2 lists the API status.
+Design and implementation share a contract-first boundary. An OpenAPI baseline was published before frontend work, so Vue and Spring could build in parallel; later changes were controlled through the change log. Six operations across five path templates remain contract-only. The frontend uses one Axios wrapper and semantic design tokens; the backend keeps state changes in services, uses Flyway for every schema change, and writes audit rows through one aspect. Login, intake, locations and pickup are working; ten routes remain placeholders. Appendix D.2 lists the API status.
 
 # 7. Testing and Validation
 
-Testing follows component, slice, integration, system and acceptance levels. Ninety backend tests include thirty-five Testcontainers tests in seven classes against PostgreSQL 16; the frontend adds sixty-eight. The post-merge run measures 88.8% line / 64.6% branch; JaCoCo reports but does not gate. Concurrency, idempotency, the role matrix, duplicate waybills and migrations are covered. The strongest defect came from tracing reachability, not a green test: handover tests inserted `shelved` directly, so they passed while the UI could not reach that state; `DEF-PARC-001/002` and `DEF-SEC-001` were fixed. System testing is thinner: three scripted API cases and three first-time-user observations with estimated times; no automated public-API E2E, performance or 375 px check. We report that gap rather than treat component coverage as release evidence. Figure 3 traces FR-12; Appendix C lists all 14 NFRs; Appendix D.3 records the test evidence.
+Testing follows component, slice, integration, system and acceptance levels. Ninety backend tests include thirty-five Testcontainers tests in seven classes against PostgreSQL 16; the frontend adds sixty-eight. The post-merge run measures 88.8% line / 64.6% branch; JaCoCo reports but does not gate. Concurrency, idempotency, the role matrix, duplicate waybills and migrations are covered. The strongest defect came from tracing reachability, not a green test: handover tests inserted `shelved` directly, so they passed while the UI could not reach that state; `DEF-PARC-001/002` and `DEF-SEC-001` were fixed. System testing is thinner: three scripted API cases and three first-time-user observations with estimated times; no automated public-API E2E, performance or exhaustive 375 px check. We report that gap rather than treat component coverage as release evidence. Figure 3 traces FR-12; Appendix C lists all 14 NFRs; Appendix D.3 records the test evidence.
 
 ![Figure 3](figures/fig3-traceability.png)
 *Figure 3. FR-12 traceability from requirement to CI evidence.*
@@ -156,12 +156,12 @@ The six contract-only operations are `GET /parcels`, `PATCH /parcels/{id}/status
 | NFR-6 | Operator comes from the session, not the request | Verified | Handover test; no `operatorId` field |
 | NFR-8 | Collection-point data separation | Partial | Schema and staff queries; owner/admin join table missing |
 | NFR-11 | Parcel, location and handover changes audited; phones masked | Verified | Audit aspect, masking and handover tests |
-| NFR-10 | Usable at 375 px | Not verified | No viewport or cross-browser test |
+| NFR-10 | Usable at 375 px | Partial | Manual 375 × 812 registration and pickup checks passed with no observed horizontal overflow; no exhaustive all-page or cross-browser test |
 | NFR-12 | Overdue fee accurate to the cent | Not verified | Fee engine is not implemented; 20-case recalculation is the planned check |
-| NFR-13 | Test suite green on every `develop` merge | Verified at evidence commit | CI run 43009104923 |
+| NFR-13 | Test suite green on every `develop` merge | Partial | CI at evidence commit 43009104923 passed; historical every-merge compliance is supported by branch protection but not exhaustively re-audited |
 | NFR-14 | One-command startup and versioned schema | Verified | Compose smoke test and Flyway migrations |
 
-**Result:** 8 verified, 2 partial, 4 not verified. The four open NFRs (NFR-1, NFR-2, NFR-10, NFR-12) depend on features outside the delivered slice; NFR-8 and NFR-9 are partial. The report states this instead of claiming that a mapped test is a pass.
+**Result:** 7 verified, 4 partial, 3 not verified. The three open NFRs (NFR-1, NFR-2, NFR-12) depend on features outside the delivered slice; NFR-8, NFR-9, NFR-10 and NFR-13 are partial. The report states this instead of claiming that a mapped test is a pass.
 
 # Appendix D — Process, architecture, testing and evolution evidence
 
@@ -202,10 +202,10 @@ The OpenAPI contract has 15 operations; 9 are implemented and 6 remain contract-
 | Frontend | 68 Vitest tests in 11 files | pass |
 | System | three scripted API cases (register → shelve → verify → confirm; duplicate; used code) | pass |
 | Acceptance | three first-time-user observations | pass; times estimated, not measured |
-| CI | five jobs at run `43009104923` | green |
+| CI | five jobs at run `43009104923` | green at the evidence commit; no exhaustive every-merge audit |
 | Coverage | 88.8% line / 64.6% branch | reported; not a gate |
 | Defects | six defects, including three P0 | closed with evidence |
-| Gaps | no public-API E2E, performance test or 375 px check; owner/admin scope, notification and fee engine not built | open |
+| Gaps | no public-API E2E, performance test or exhaustive 375 px check; owner/admin scope, notification and fee engine not built | open |
 
 The most important testing insight is the fixture blind spot: the old handover tests inserted `shelved` directly, so they passed while the UI could not reach that state. That is why the report separates component evidence from system evidence.
 
@@ -222,4 +222,4 @@ The change log has 39 records: 24 implemented, 15 approved, plus three rejected 
 | `CR-034–036` | Corrective | P0 reachability: shelving, pickup code, Compose proxy, security matcher |
 | `CR-038–039` | Preventive | Lecture 4 requirements compliance; NFR approval and FR-46 label |
 
-Releases are tagged `v0.1.0` and `v0.2.0`; there is no post-`v0.2` release. Remaining gaps are the public-API E2E, performance and 375 px checks, owner/admin collection-point scope, notifications and the fee engine. The report is a group artefact; individual contribution is recorded in the ten logbooks under `docs/06-logbook/`.
+Releases are tagged `v0.1.0` and `v0.2.0`; there is no post-`v0.2` release. Remaining gaps are the public-API E2E, performance and exhaustive 375 px checks, owner/admin collection-point scope, notifications and the fee engine. The report is a group artefact; individual contribution is recorded in the ten logbooks under `docs/06-logbook/`.
