@@ -180,8 +180,15 @@ Two of my own mistakes are worth keeping. I deleted eight sections to fit the wo
 
 ## 7. Use of AI
 
-I used AI for wording only, not for facts. ChatGPT and Claude for phrasing, and a DeepSeek chat in week 1 for Markdown table syntax.
+I used AI as a checking tool, not as a writer. Four things.
 
-In week 3 my draft of chapter 1 said "lost parcels" was the top resident problem. That sentence came from an AI suggestion, not from the survey file, and the survey does not say that. I found it by reading the survey again and rewrote the chapter with the real numbers. It is in the week 3 row above.
+Word count. The report has a 1,000-word limit, so I pasted a chapter in and asked where the budget was going. It counts faster than I do, but the number that went into the logbook was counted from the file.
 
-No AI wrote a finding, a word count or a survey number for me. Every number in my chapters and in this logbook was read from the repository, and the word counts were counted from the files.
+Shortening. When a chapter was over budget, I asked which sentences could go and then decided myself. In one case the answer was "delete eight sections", which was wrong, so I ignored it and cut section by section instead.
+
+Reading my own text back. A paragraph that looked fine to me sometimes did not say what I meant, and having it restated made that obvious.
+
+Checking the repository against my checklist. I gave it the checklist and a set of files and asked which ones had a version header that disagreed with the revision history, links that no longer resolved, or a retired term still in place. It found candidates quickly, but every hit had to be opened and confirmed, because some were false.
+
+No AI wrote a finding, a word count or a survey number in my name. One sentence in my week 3 draft of chapter 1 said "lost parcels" was the top resident problem. That came from a suggestion, not from the survey, and I removed it after reading `survey-results.md`. It is still in the week 3 row above.
+
