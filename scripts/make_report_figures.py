@@ -20,13 +20,13 @@ FONT_REG = "C:/Windows/Fonts/segoeui.ttf"
 FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
 FONT_ITALIC = "C:/Windows/Fonts/segoeuii.ttf"
 
-INK = "#1F2A44"
+INK = "#111111"
 TEAL = "#0F766E"
 BLUE = "#2563EB"
 AMBER = "#B45309"
 RED = "#B91C1C"
-GREY = "#6B7280"
-LINE = "#CBD5E1"
+GREY = "#4B5563"
+LINE = "#9CA3AF"
 PALE_BLUE = "#EFF6FF"
 PALE_TEAL = "#ECFDF5"
 PALE_AMBER = "#FFFBEB"
@@ -89,10 +89,11 @@ def arrow(draw: ImageDraw.ImageDraw, start: tuple[int, int], end: tuple[int, int
     draw.polygon([end, p1, p2], fill=color)
 
 
-def title(draw: ImageDraw.ImageDraw, value: str, subtitle: str | None = None) -> None:
-    draw.text((80, 42), value, font=font(42, True), fill=INK)
+def title(draw: ImageDraw.ImageDraw, value: str, subtitle: str | None = None,
+          size: int = 42, sub_size: int = 21) -> None:
+    draw.text((80, 42), value, font=font(size, True), fill=INK)
     if subtitle:
-        draw.text((80, 98), subtitle, font=font(21), fill=GREY)
+        draw.text((80, 100), subtitle, font=font(sub_size), fill=GREY)
 
 
 def footer(draw: ImageDraw.ImageDraw, width: int, height: int, value: str) -> None:
@@ -100,163 +101,137 @@ def footer(draw: ImageDraw.ImageDraw, width: int, height: int, value: str) -> No
     draw.text((80, height - 44), value, font=font(15), fill=GREY)
 
 
+def centered_title(draw: ImageDraw.ImageDraw, width: int, value: str,
+                   subtitle: str, size: int = 44, sub_size: int = 24) -> None:
+    draw.text((width // 2, 40), value, font=font(size, True), fill=INK, anchor="ma")
+    draw.text((width // 2, 102), subtitle, font=font(sub_size), fill=INK, anchor="ma")
+    draw.line([(80, 152), (width - 80, 152)], fill=GREY, width=2)
+
+
+def table(draw: ImageDraw.ImageDraw, x: int, y: int, widths: list[int],
+          rows: list[list[str]], row_heights: list[int], body_size: int = 27) -> int:
+    total = sum(widths)
+    # outer frame and header rule
+    draw.rectangle((x, y, x + total, y + sum(row_heights)), outline=INK, width=2)
+    draw.line([(x, y + row_heights[0]), (x + total, y + row_heights[0])], fill=INK, width=2)
+    # vertical rules
+    cx = x
+    for width in widths[:-1]:
+        cx += width
+        draw.line([(cx, y), (cx, y + sum(row_heights))], fill=GREY, width=1)
+    # horizontal rules
+    cy = y
+    for height in row_heights[:-1]:
+        cy += height
+        draw.line([(x, cy), (x + total, cy)], fill=GREY, width=1)
+    # text
+    cy = y
+    for row_index, row in enumerate(rows):
+        cx = x
+        for col_index, value in enumerate(row):
+            text(
+                draw,
+                (cx + 12, cy + 10),
+                value,
+                size=body_size if row_index else body_size,
+                color=INK,
+                bold=(row_index == 0),
+                max_width=widths[col_index] - 24,
+            )
+            cx += widths[col_index]
+        cy += row_heights[row_index]
+    return y + sum(row_heights)
+
+
 def figure_process() -> None:
-    w, h = 1800, 760
+    w, h = 1800, 920
     img = Image.new("RGB", (w, h), WHITE)
     d = ImageDraw.Draw(img)
-    title(d, "Hybrid process: plan-driven spine, incremental delivery",
-          "Five sprints in eight weeks. The baseline is fixed at the end of Sprint 1; each later sprint ends in a demonstrable increment.")
+    centered_title(
+        d, w,
+        "Hybrid process: plan-driven spine, incremental delivery",
+        "Plan-driven spine: WBS, owners, change log, RTM. Incremental loop: demo → review → retrospective → next increment.",
+    )
 
-    # The two tracks
-    d.text((80, 150), "PLAN-DRIVEN SPINE  |  WBS + owners + change log + RTM + baseline at the end of Sprint 1",
-           font=font(20, True), fill=BLUE)
-    d.text((80, 660), "INCREMENTAL LOOP  |  demo -> review -> retrospective -> next increment",
-           font=font(20, True), fill=TEAL)
-
-    track_y = 320
-    d.line([(110, track_y), (1690, track_y)], fill=LINE, width=10)
-
-    sprints = [
-        ("Sprint 0", "Week 1", "Topic, repo,\nuser research", "v0.0.1", PALE_BLUE, BLUE),
-        ("Sprint 1", "Week 2", "Requirements +\ndesign baseline", "v0.1.0", PALE_BLUE, BLUE),
-        ("Sprint 2", "Weeks 3-4", "Intake, shelving,\npickup slice", "v0.2.0", PALE_TEAL, TEAL),
-        ("Sprint 3", "Weeks 5-6", "Progress review,\nP0 reachability fixes", "review", PALE_AMBER, AMBER),
-        ("Sprint 4", "Weeks 7-8", "Test pass, report,\npresentation, logbooks", "final", PALE_AMBER, AMBER),
+    rows = [
+        ["Sprint", "Weeks", "Goal", "Output"],
+        ["Sprint 0", "Week 1", "Topic, repository, user research", "v0.0.1; four questionnaires; team charter"],
+        ["Sprint 1", "Week 2", "Requirements and design baseline", "SRS; five ADRs; twelve UML sources; ERD"],
+        ["Sprint 2", "Weeks 3–4", "Core vertical slice", "intake → handover; v0.2.0; integration tests"],
+        ["Sprint 3", "Weeks 5–6", "Progress review and P0 recovery", "review pack; CR-034–036; QA evidence"],
+        ["Sprint 4", "Weeks 7–8", "Test pass, report, presentation", "39 CRs; six defects closed; final report"],
     ]
-    xs = [260, 590, 920, 1250, 1580]
-    for x, (name, weeks, goal, tag, fill, accent) in zip(xs, sprints):
-        # node
-        d.ellipse((x - 22, track_y - 22, x + 22, track_y + 22), fill=accent, outline=WHITE, width=4)
-        d.text((x, 248), name, font=font(27, True), fill=INK, anchor="ma")
-        d.text((x, 283), weeks, font=font(19), fill=GREY, anchor="ma")
-        box(d, (x - 155, 365, x + 155, 485), fill, outline=accent, radius=16, width=2)
-        text(d, (x, 388), goal, size=20, color=INK, anchor="ma", max_width=270)
-        d.text((x, 515), tag, font=font(19, True), fill=accent, anchor="ma")
+    widths = [230, 190, 490, 850]
+    heights = [55, 120, 120, 120, 120, 120]
+    table(d, 20, 180, widths, rows, heights, body_size=34)
 
-    # Loop callouts
-    # The loop is stated as a single line under the timeline so it cannot
-    # collide with the sprint boxes.
-
-    footer(d, w, h, "Source: docs/05-management/process-model.md, PLAN.md, CHANGELOG.md. Baseline: develop 3321f04.")
+    d.text((w // 2, 880),
+           "One task ID and owner per task; Wednesday checkpoint; Sunday logbook; non-author review; protected branches.",
+           font=font(23), fill=INK, anchor="ma")
     img.save(OUT / "fig1-process.png", quality=95)
 
 
 def figure_architecture() -> None:
-    w, h = 1800, 1100
+    w, h = 1800, 920
     img = Image.new("RGB", (w, h), WHITE)
     d = ImageDraw.Draw(img)
-    title(d, "Runtime architecture: one transaction boundary around the handover",
-          "The deployed slice. The browser and Nginx are stateless; the Spring service owns transactions and audit; PostgreSQL owns the invariants.")
+    centered_title(
+        d, w,
+        "Runtime architecture: one transaction around the handover",
+        "Browser -> Nginx -> Spring Boot -> PostgreSQL. Actors: Resident, Staff, Owner, Admin.",
+    )
 
-    # Actors
-    d.text((80, 175), "ACTORS", font=font(16, True), fill=GREY)
-    actors = ["Resident", "Staff", "Owner", "Admin"]
-    for i, actor in enumerate(actors):
-        y = 210 + i * 82
-        box(d, (80, y, 270, y + 58), PALE_GREY, outline=LINE, radius=12, width=1)
-        d.text((175, y + 29), actor, font=font(20, True), fill=INK, anchor="mm")
-
-    # Browser
-    box(d, (350, 200, 650, 500), PALE_BLUE, outline=BLUE, radius=22, width=3)
-    d.text((370, 222), "Browser", font=font(25, True), fill=BLUE)
-    text(d, (370, 265), "Vue 3 SPA\nVue Router + Pinia\nAxios client", size=20, color=INK, max_width=250)
-    d.text((370, 420), "Role guard + 403/404", font=font(17), fill=GREY)
-    for i in range(4):
-        y = 239 + i * 82
-        arrow(d, (272, y), (346, y), color=GREY, width=3, head=10)
-
-    # Nginx
-    box(d, (720, 235, 970, 465), PALE_GREY, outline=GREY, radius=20, width=2)
-    d.text((845, 260), "Nginx", font=font(25, True), fill=INK, anchor="ma")
-    text(d, (845, 305), "static SPA\n/api proxy\n:80", size=20, color=INK, anchor="ma", max_width=210)
-    arrow(d, (652, 350), (716, 350), color=BLUE, width=4)
-
-    # Spring container
-    box(d, (1050, 170, 1560, 820), PALE_TEAL, outline=TEAL, radius=24, width=3)
-    d.text((1075, 192), "Spring Boot service", font=font(27, True), fill=TEAL)
-    d.text((1075, 230), "single deployable, layered", font=font(18), fill=GREY)
-
-    layers = [
-        ("Security / JWT", "stateless authentication; role rules", 270),
-        ("Controllers", "HTTP + validation + DTO mapping", 362),
-        ("Services", "business rules; @Transactional", 454),
-        ("Repositories", "Spring Data JPA; point-scoped queries", 546),
+    rows = [
+        ["Tier", "Components", "Responsibility"],
+        ["Client", "Vue 3 SPA; Vue Router; Pinia; Axios", "role guard; single API client"],
+        ["Edge", "Nginx: static SPA; /api proxy; port 80", "one origin; no CORS"],
+        ["Service", "Spring Boot: Security/JWT; Controllers; Services; Repositories; Audit aspect",
+         "state changes; one transaction; audit"],
+        ["Data", "PostgreSQL 16: 9 tables, 18 FKs; Flyway V1–V4",
+         "row locks; unique constraints; optimistic version"],
     ]
-    for label, note, y in layers:
-        box(d, (1075, y, 1535, y + 78), WHITE, outline=TEAL, radius=12, width=2)
-        d.text((1095, y + 14), label, font=font(20, True), fill=INK)
-        d.text((1095, y + 44), note, font=font(15), fill=GREY)
+    widths = [240, 820, 680]
+    heights = [55, 120, 120, 145, 120]
+    table(d, 30, 185, widths, rows, heights, body_size=34)
 
-    # Audit aspect side box
-    box(d, (1075, 638, 1535, 716), PALE_AMBER, outline=AMBER, radius=14, width=2)
-    d.text((1095, 650), "Audit aspect", font=font(20, True), fill=AMBER)
-    d.text((1095, 680), "actor from session; before/after; phone masking", font=font(15), fill=INK)
-
-    # The transaction boundary is a labelled band, not a border that crosses
-    # the layer text.
-    box(d, (1075, 730, 1535, 768), PALE_TEAL, outline=TEAL, radius=12, width=1)
-    d.text((1305, 749), "one transaction: parcel + location + code + handover + audit",
-           font=font(15, True), fill=TEAL, anchor="mm")
-
-    # DB
-    box(d, (1050, 850, 1560, 960), "#F0FDF4", outline=TEAL, radius=18, width=3)
-    d.text((1075, 868), "PostgreSQL 16", font=font(23, True), fill=TEAL)
-    text(d, (1075, 900), "9 tables, 18 FKs, partial unique index,\noptimistic version", size=16, color=INK, max_width=450)
-    arrow(d, (1305, 782), (1305, 846), color=TEAL, width=4)
-
-    # Flyway side
-    box(d, (1600, 235, 1740, 365), PALE_GREY, outline=LINE, radius=14, width=2)
-    d.text((1670, 255), "Flyway", font=font(20, True), fill=INK, anchor="ma")
-    text(d, (1670, 290), "V1-V4\nversioned\nschema", size=16, color=GREY, anchor="ma", max_width=120)
-    arrow(d, (1562, 300), (1596, 300), color=GREY, width=3, head=10)
-
-    # Compose
-    box(d, (1600, 410, 1740, 540), PALE_GREY, outline=LINE, radius=14, width=2)
-    d.text((1670, 430), "Compose", font=font(20, True), fill=INK, anchor="ma")
-    text(d, (1670, 465), "frontend\nbackend\ndatabase", size=16, color=GREY, anchor="ma", max_width=120)
-
-    arrow(d, (972, 350), (1046, 350), color=TEAL, width=4)
-    d.text((1009, 325), "HTTPS", font=font(14), fill=GREY, anchor="ma")
-
-    footer(d, w, h, "Source: ADR-002, ADR-003, ADR-005, V1__baseline.sql, SecurityConfig.java. The diagram is a runtime view, not a class diagram.")
+    d.text((w // 2, 795),
+           "Handover transaction: pickup code → parcel → location → handover → audit",
+           font=font(28, True), fill=INK, anchor="ma")
+    d.text((w // 2, 835),
+           "Audit: actor from session; before/after snapshots; phone masking. Deployment: Docker Compose; Nginx :80; Spring Boot :8080.",
+           font=font(23), fill=INK, anchor="ma")
+    d.text((w // 2, 875),
+           "The database is the final guard: one active parcel per location, one handover per pickup code.",
+           font=font(23), fill=INK, anchor="ma")
     img.save(OUT / "fig2-architecture.png", quality=95)
 
 
 def figure_traceability() -> None:
-    w, h = 1800, 1080
+    w, h = 1800, 900
     img = Image.new("RGB", (w, h), WHITE)
     d = ImageDraw.Draw(img)
-    title(d, "Traceability chain: FR-12 from requirement to CI evidence",
-          "Each hop is an artefact in the repository. The chain is deliberately one requirement, not a picture of the whole RTM.")
+    centered_title(
+        d, w,
+        "Traceability chain: FR-12 from requirement to CI evidence",
+        "Each hop is a repository artefact; the chain is one requirement, not the whole RTM.",
+    )
 
-    steps = [
-        ("REQUIREMENT", "SRS FR-12", "staff registers one parcel"),
-        ("DESIGN", "sequence-staff-intake.puml", "POST /parcels; 201 / 409"),
-        ("CONTRACT", "openapi.yaml", "POST /parcels; FR-12 + FR-17"),
-        ("CODE", "ParcelController -> RegistrationService", "controller -> service"),
-        ("TEST", "ParcelRegistrationIntegrationTest", "6 tests, including duplicate + shelving"),
-        ("EVIDENCE", "CI run 43009104923", "backend job green; 90 tests, 0 skipped"),
+    rows = [
+        ["Hop", "Artefact", "What it proves"],
+        ["Requirement", "SRS FR-12", "staff registers one parcel"],
+        ["Design", "sequence-staff-intake.puml", "POST /parcels; 201 / 409"],
+        ["Contract", "openapi.yaml", "POST /parcels; FR-12 + FR-17"],
+        ["Code", "ParcelController → RegistrationService", "controller → service"],
+        ["Test", "ParcelRegistrationIntegrationTest", "6 tests: duplicate + shelving"],
+        ["Evidence", "CI run 43009104923", "backend job green; 90 tests, 0 skipped"],
     ]
+    widths = [240, 760, 760]
+    heights = [55, 95, 95, 95, 95, 95, 95]
+    table(d, 20, 180, widths, rows, heights, body_size=34)
 
-    x0, y0, bw, bh, gap = 360, 180, 1080, 105, 13
-    for i, (kind, name, detail) in enumerate(steps):
-        y = y0 + i * (bh + gap)
-        fill = PALE_BLUE if i < 3 else PALE_TEAL
-        outline = BLUE if i < 3 else TEAL
-        box(d, (x0, y, x0 + bw, y + bh), fill, outline=outline, radius=16, width=3)
-        d.text((x0 + 24, y + 12), kind, font=font(17, True), fill=outline)
-        text(d, (x0 + 24, y + 34), name, size=25, color=INK, bold=True, max_width=620)
-        text(d, (x0 + 720, y + 36), detail, size=20, color=GREY, max_width=330)
-        if i < len(steps) - 1:
-            arrow(d, (x0 + bw // 2, y + bh + 2), (x0 + bw // 2, y + bh + gap - 3), color=GREY, width=4, head=11)
-
-    # Bottom evidence strip
-    box(d, (90, 900, 1710, 980), PALE_GREY, outline=LINE, radius=14, width=1)
-    d.text((110, 916), "WHAT THE CHAIN PROVES", font=font(16, True), fill=GREY)
-    d.text((110, 944), "A requirement can be followed to a design, a contract, a controller/service pair, a test class and a green CI run.",
-           font=font(21), fill=INK)
-
-    footer(d, w, h, "Source: docs/01-requirements/traceability-chain-FR-12.md. CI numbers are the evidence recorded for the 2026-11-11 baseline.")
+    d.text((w // 2, 850),
+           "A requirement can be followed to a design, a contract, a controller/service pair, a test class and a green CI run.",
+           font=font(23), fill=INK, anchor="ma")
     img.save(OUT / "fig3-traceability.png", quality=95)
 
 
