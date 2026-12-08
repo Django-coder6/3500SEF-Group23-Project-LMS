@@ -27,4 +27,11 @@ else new parcel
   API --> UI : 201 Parcel
   UI --> Staff : show the parcel and its location
 end
+
+note over UI, API
+  FR-19/FR-20 recommendation is deferred under CR-023.
+  The delivered Sprint 2 path is manual selection; the
+  /locations/recommend call above is a design option, not as-built.
+end note
+
 @enduml

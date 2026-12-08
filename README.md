@@ -51,11 +51,11 @@ by staff through the web interface.
 | Persistence | Spring Data JPA / Hibernate | Entities map directly onto the ER design |
 | Migrations | Flyway | Schema versions are files in the repository, so every change is reviewable |
 | Database | PostgreSQL 16 | Storage location, parcel and handover data are strongly relational, and handover needs row level locking |
-| Cache | Spring Data Redis | Pickup code checks and hot storage location lookups |
+| Cache | Redis (provisioned) | Reserved for future use; the delivered slice reads PostgreSQL directly |
 | Security | Spring Security with JWT | Four roles with clear permission boundaries |
 | API documentation | SpringDoc OpenAPI | Generated from the controllers, so it cannot drift from the code |
 | Backend tests | JUnit 5, Mockito, MockMvc | Unit tests plus slice tests for the controllers |
-| Frontend tests | Vitest, Playwright | Unit tests plus end to end tests |
+| Frontend tests | Vitest | Unit and component tests |
 | CI | GitHub Actions | Lint, tests and build run on every push |
 | Deployment | Docker Compose, Nginx | One command reproduces the environment |
 
@@ -78,14 +78,15 @@ cd ..
 # build environment variable
 cp .env.example .env
 
-# Start the database, the cache and the frontend.
-# The backend image is built from backend/ (T-30-02, issue #137) and sits behind
-# the "full" profile because building it takes a few minutes.
-docker compose up -d
-
-# Add the backend image when you need the whole stack:
-docker compose --profile full up -d
+# Start the full stack (database, cache, backend and frontend).
+# The backend is in the "full" profile because its image takes a few minutes
+# to build. Use --wait so the command fails if a service does not become healthy.
+docker compose --profile full up -d --build --wait
 ```
+
+The frontend is served at `http://localhost:80`. Nginx proxies `/api/` to the
+backend container, so the browser uses the same `/api` path as the Vite dev
+server.
 
 
 | Service | URL |
@@ -103,10 +104,40 @@ The project runs for eight weeks.
 | Sprint | Week | Goal | Status |
 |---|---|---|---|
 | Sprint 0 | 1 | topic, repository, user research, competency review | done |
-| Sprint 1 | 2 | requirements and design baseline | in progress |
-| Sprint 2 | 3-4 | intake, shelving and pickup working end to end | not started |
-| Sprint 3 | 5-6 | notifications, exceptions, stocktake, billing, progress review | not started |
-| Sprint 4 | 7-8 | full test pass, report, presentation, logbooks | not started |
+| Sprint 1 | 2 | requirements and design baseline | done (`v0.1.0`) |
+| Sprint 2 | 3-4 | intake, shelving and pickup working end to end | done (`v0.2.0`; CR-034 closed the pickup-code and end-to-end gaps after the tag, with the W05 tests) |
+| Sprint 3 | 5-6 | notifications, exceptions, stocktake, billing, progress review | partially delivered: progress review and P0 reachability fixes done; notifications, exceptions, stocktake and billing remain deferred |
+| Sprint 4 | 7-8 | full test pass, report, presentation, logbooks | in progress: report and test evidence complete; figures/PDF generated; recorded presentation pending |
 
 See `docs/05-management/plans/PLAN.md` for the task breakdown and
 `CONTRIBUTING.md` for the branch and commit rules.
+
+## Project report
+
+The report is now in its final layout:
+
+- Editable source: [report-draft.md](docs/07-report/report-draft.md) (986 visible body words; appendices excluded)
+- Word version: [report.docx](docs/07-report/report.docx)
+- PDF submission copy: [report.pdf](docs/07-report/report.pdf)
+- Figures: [fig1-process.png](docs/07-report/figures/fig1-process.png),
+  [fig2-architecture.png](docs/07-report/figures/fig2-architecture.png),
+  [fig3-traceability.png](docs/07-report/figures/fig3-traceability.png)
+- Delivery reconciliation: [scope-and-delivery.md](docs/07-report/scope-and-delivery.md)
+- Requirements compliance audit: [requirements-compliance-audit.md](docs/01-requirements/requirements-compliance-audit.md)
+
+The report body is **940 visible words / 874 body prose words**. Appendices A–D
+are supporting material and are excluded from the 1,000-word count. Appendix A
+defines FRs and NFRs and explains the 47/14 counts; Appendix B lists all 32 Must
+FRs; Appendix C lists all 14 NFRs and their verification status; Appendix D
+records the process, architecture, testing and evolution evidence.
+
+Rebuild the DOCX and figures with:
+
+```bash
+python scripts/make_report_figures.py
+python scripts/build_report_docx.py
+```
+
+The PDF is exported from the DOCX with the installed LibreOffice Kit. The course
+requires the GitHub link on the first line, which `report-draft.md` and the PDF
+both carry.

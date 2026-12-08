@@ -2,18 +2,17 @@
 title State Diagram(Storage Location Lifecycle)
 !pragma layout smetana
 
-' Source: ERD.md and backend-state-machines.md.
+' Source: ERD.md, backend-state-machines.md and the delivered shelving flow.
+' The database enum still carries `reserved` for a future recommendation hold;
+' no current endpoint enters that state.
 
 state "available" as Available
-state "reserved" as Reserved
 state "occupied" as Occupied
 state "disabled" as Disabled
 
 [*] --> Available : create location
-Available --> Reserved : reserve for parcel
-Reserved --> Occupied : shelve parcel
-Reserved --> Available : cancel reservation
-Occupied --> Available : remove parcel
+Available --> Occupied : shelve parcel
+Occupied --> Available : confirm handover
 Available --> Disabled : disable location
 Disabled --> Available : enable location
 
@@ -23,6 +22,11 @@ end note
 
 note right of Disabled
   Disabled locations are excluded from recommendations.
+end note
+
+note bottom
+  `reserved` remains in the database enum for a future recommendation hold.
+  The delivered flow goes available -> occupied; no endpoint enters reserved.
 end note
 
 @enduml

@@ -1,13 +1,5 @@
-# 8. Software evolution
+# 8. Software Evolution
 
-Change is recorded rather than remembered: thirty-three change records carry every decision this
-project made. Five of them show the process working. CR-013 added the resident endpoints that the
-specification listed as must-have while the contract lacked them. CR-010 and CR-011 corrected the
-exception types to five values, because CR-006 had only governed parcel status. CR-012 single-sourced
-an exception list that seven documents each restated. CR-029 corrected CR-028, which had invented a
-pending storage slot that the schema cannot represent given one parcel per location row. CR-033 made
-handover confirmation idempotent, matching the ERD and NFR-4 against a task description that claimed
-the opposite. Each was raised, recorded with the alternatives it rejected, and approved before the
-code moved. Two smaller cases completed the set: a case-sensitivity regression between `personas.md`
-and `Personas.md` was fixed by rewriting the link check to compare exactly, and the risk register
-closes a risk only with evidence and records the rest as blocked, reviewed every sprint.
+Evolution is recorded, not remembered: 39 change records (24 implemented, 15 approved) carry before/reason/after/impact; six defects are closed with evidence; `v0.1.0` and `v0.2.0` are tagged. Classified by maintenance intent: corrective (`CR-034–036` reachability, `DEF-PARC-001/002`), adaptive (`CR-001` framework change, `CR-013` resident scope), perfective (`CR-033` idempotent handover, `CR-034` register+shelve) and preventive (`CR-012` single-sourcing, `CR-027` quality tooling).
+
+The strongest case is `CR-028` to `CR-029`: a proposed `PENDING` slot could not be represented by the schema, so the design became "a parcel may be registered without a location". Regression is CI on every pull request; the limitation is no post-`v0.2` release and no refactoring/reengineering case beyond formatting and reachability fixes.

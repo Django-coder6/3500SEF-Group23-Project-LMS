@@ -3,6 +3,12 @@ title Activity Diagram(Parcel Intake And Shelving)
 |Counter (Staff)|
 start
 :Courier delivers one parcel or a batch;
+note right
+  FR-19/FR-20 recommendation is deferred under CR-023.
+  FR-6 notification is not built in the delivered slice.
+  The implemented path is manual selection, registration,
+  shelving, pickup-code issue and audit.
+end note
 if (Batch mode?) then (yes)
   |System|
   :Validate every submitted row independently;
